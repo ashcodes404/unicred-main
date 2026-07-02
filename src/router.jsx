@@ -84,7 +84,17 @@ const Landing          = lazy(() => import('@/pages/landing/Landing'))
 // Lazy — admin sub-pages
 const GradingSystemPage  = lazy(() => import('@/pages/admin/grading/GradingSystemPage'))
 const AdminInvitePage    = lazy(() => import('@/pages/admin/invite/InvitePage'))
-const AdminTimetablePage = lazy(() => import('@/pages/admin/timetable/AdminTimetablePage'))
+
+// Shared "My Profile" page — available to every authenticated role.
+const ProfilePage        = lazy(() => import('@/pages/profile/ProfilePage'))
+
+// Admin — browse and view any user's profile.
+const AdminUsersPage     = lazy(() => import('@/pages/admin/users/UsersPage'))
+const AdminUserProfilePage = lazy(() => import('@/pages/admin/users/UserProfilePage'))
+
+// Syllabus — HOD manages; faculty & students view their department's.
+const HodSyllabusPage    = lazy(() => import('@/pages/hod/syllabus/SyllabusPage'))
+const SyllabusViewPage   = lazy(() => import('@/pages/syllabus/SyllabusViewPage'))
 
 // Lazy — HOD sub-pages
 const HodInvitePage      = lazy(() => import('@/pages/hod/invite/InvitePage'))
@@ -157,6 +167,9 @@ const router = createBrowserRouter([
   { path: '/auth/forgot-password',  element: <ForgotPassword /> },
   { path: '/auth/reset-password',   element: <ResetPassword /> },
 
+  // Shared — any authenticated role can view/edit their own profile
+  { path: '/profile',               element: guardedPage(<ProfilePage />, [ROLES.STUDENT, ROLES.FACULTY, ROLES.HOD, ROLES.ADMIN]) },
+
   // Admin
   { path: '/admin',                 element: guardedPage(<AdminDashboard />,  [ROLES.ADMIN]) },
   { path: '/admin/departments',     element: guardedPage(<DepartmentsPage />, [ROLES.ADMIN]) },
@@ -174,7 +187,8 @@ const router = createBrowserRouter([
   // Admin sub-routes
   { path: '/admin/grading',        element: guardedPage(<GradingSystemPage />,  [ROLES.ADMIN]) },
   { path: '/admin/invite',         element: guardedPage(<AdminInvitePage />,    [ROLES.ADMIN]) },
-  { path: '/admin/timetables',     element: guardedPage(<AdminTimetablePage />, [ROLES.ADMIN]) },
+  { path: '/admin/users',          element: guardedPage(<AdminUsersPage />,       [ROLES.ADMIN]) },
+  { path: '/admin/users/:id',      element: guardedPage(<AdminUserProfilePage />, [ROLES.ADMIN]) },
 
   // HOD sub-routes
   { path: '/hod/sessions',         element: guardedPage(<SessionsPage />,       [ROLES.HOD]) },
@@ -184,6 +198,7 @@ const router = createBrowserRouter([
   { path: '/hod/results/:id',      element: guardedPage(<PublicationReview />,  [ROLES.HOD]) },
   { path: '/hod/reappear',         element: guardedPage(<ReappearReviewPage />, [ROLES.HOD]) },
   { path: '/hod/timetable',        element: guardedPage(<TimetablePage />,            [ROLES.HOD]) },
+  { path: '/hod/syllabus',         element: guardedPage(<HodSyllabusPage />,          [ROLES.HOD]) },
   { path: '/hod/students',         element: guardedPage(<StudentRegistrationPage />, [ROLES.HOD]) },
   { path: '/hod/invite',           element: guardedPage(<HodInvitePage />,           [ROLES.HOD]) },
 
@@ -200,6 +215,7 @@ const router = createBrowserRouter([
   { path: '/faculty/assessments',  element: guardedPage(<AssessmentsPage />,    [ROLES.FACULTY, ROLES.HOD]) },
   { path: '/faculty/reappear',     element: guardedPage(<ReappearMarksPage />,  [ROLES.FACULTY, ROLES.HOD]) },
   { path: '/faculty/timetable',    element: guardedPage(<FacultyTimetablePage />, [ROLES.FACULTY, ROLES.HOD]) },
+  { path: '/faculty/syllabus',     element: guardedPage(<SyllabusViewPage />,     [ROLES.FACULTY]) },
 
   // Faculty sub-routes — Phase 3 (achievement review queue)
   // HOD is included because an HOD also has a Faculty record and can review too.
@@ -215,6 +231,7 @@ const router = createBrowserRouter([
   { path: '/student/subjects',             element: guardedPage(<StudentSubjectsPage />,   [ROLES.STUDENT]) },
   { path: '/student/subjects/:subjectId',  element: guardedPage(<SubjectDetailPage />,     [ROLES.STUDENT]) },
   { path: '/student/timetable',            element: guardedPage(<StudentTimetablePage />,  [ROLES.STUDENT]) },
+  { path: '/student/syllabus',             element: guardedPage(<SyllabusViewPage />,       [ROLES.STUDENT]) },
 
   // Student sub-routes — Phase 3 (achievements + internships)
   { path: '/student/achievements',     element: guardedPage(<AchievementsPage />,  [ROLES.STUDENT]) },

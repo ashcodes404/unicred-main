@@ -88,6 +88,18 @@ const useAuthStore = create(
       },
 
       /**
+       * updateUser — shallow-merge fields into the current user object.
+       * Used after the user edits their own profile so the sidebar (name/
+       * avatar) reflects the change immediately, without a re-login.
+       * @param {object} patch - partial fields to merge, e.g. { name }
+       */
+      updateUser: (patch) => {
+        const current = get().user
+        if (!current) return
+        set({ user: { ...current, ...patch } }, false, 'updateUser')
+      },
+
+      /**
        * setInitialised — marks that the initial refresh-token check is done.
        * Until this is true, ProtectedRoute renders a full-screen loader.
        */

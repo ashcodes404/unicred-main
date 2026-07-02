@@ -60,6 +60,7 @@ export function AppShell({ children }) {
   const user              = useAuthStore((s) => s.user)
   const { logout, loading: logoutLoading } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const navigate          = useNavigate()
 
   // Get nav items for this user's role
   const roleConf = getRoleConfig(user?.role)
@@ -191,8 +192,33 @@ export function AppShell({ children }) {
             gap:          10,
           }}
         >
-          {/* Avatar + name */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {/* My Profile — clickable card showing the user's identity.
+              Navigates to the shared /profile page. */}
+          <button
+            onClick={() => navigate('/profile')}
+            title="My Profile"
+            style={{
+              display:      'flex',
+              alignItems:   'center',
+              gap:           10,
+              width:        '100%',
+              textAlign:    'left',
+              background:   'transparent',
+              border:       '1px solid transparent',
+              borderRadius: 'var(--radius-sm)',
+              padding:      '8px 10px',
+              cursor:       'pointer',
+              transition:   'background 0.15s, border-color 0.15s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background   = 'var(--bg-elevated)'
+              e.currentTarget.style.borderColor = 'var(--border-subtle)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background   = 'transparent'
+              e.currentTarget.style.borderColor = 'transparent'
+            }}
+          >
             <div
               style={{
                 width:          36,
@@ -207,19 +233,28 @@ export function AppShell({ children }) {
                 fontWeight:      700,
                 color:          'var(--text-accent)',
                 flexShrink:      0,
+                overflow:       'hidden',
               }}
             >
-              {getInitials(user?.name || '?')}
+              {user?.profilePhotoUrl ? (
+                <img src={user.profilePhotoUrl} alt={user?.name || 'User'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                getInitials(user?.name || '?')
+              )}
             </div>
-            <div style={{ overflow: 'hidden' }}>
+            <div style={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
               <p style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {user?.name || 'User'}
               </p>
-              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, textTransform: 'capitalize' }}>
-                {user?.role}
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0 }}>
+                View profile
               </p>
             </div>
-          </div>
+            {/* Chevron hint */}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
 
           {/* Logout */}
           <button

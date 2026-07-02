@@ -69,30 +69,41 @@ export default function InternshipsPage() {
         </FlatCard>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {internships.map((i) => (
-            <FlatCard key={i.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-              <div>
-                <p style={{ margin: 0, fontWeight: 600, color: "var(--text-primary)" }}>{i.companyName} — {i.role}</p>
-                {i.stipend != null && (
-                  <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "var(--text-muted)" }}>₹{i.stipend}/mo</p>
-                )}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                {/* The internship itself has no status — this badge shows
-                    the linked achievement's status, or a "Link" action if
-                    there isn't one. */}
-                {i.achievement ? (
-                  <Badge type="status" value={i.achievement.status} />
-                ) : (
-                  <Button size="sm" variant="ghost" onClick={() => setLinkingInternship(i)}>Link achievement</Button>
-                )}
-                <Button size="sm" variant="secondary" onClick={() => { setEditingInternship(i); setShowForm(true); }}>
-                  Edit
-                </Button>
-                <Button size="sm" variant="danger" onClick={() => handleDelete(i.id)}>Delete</Button>
-              </div>
-            </FlatCard>
-          ))}
+          {internships.map((i) => {
+            // A verified internship (linked achievement approved) is locked —
+            // no edit/delete, matching the backend rule. Its files stand as
+            // the verified record.
+            const locked = i.achievement?.status === "approved";
+            return (
+              <FlatCard key={i.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+                <div>
+                  <p style={{ margin: 0, fontWeight: 600, color: "var(--text-primary)" }}>{i.companyName} — {i.role}</p>
+                  {i.stipend != null && (
+                    <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "var(--text-muted)" }}>₹{i.stipend}/mo</p>
+                  )}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  {/* The internship itself has no status — this badge shows
+                      the linked achievement's status, or a "Link" action if
+                      there isn't one. */}
+                  {i.achievement ? (
+                    <Badge type="status" value={i.achievement.status} />
+                  ) : (
+                    <Button size="sm" variant="ghost" onClick={() => setLinkingInternship(i)}>Link achievement</Button>
+                  )}
+                  {/* Edit/Delete only while NOT verified via an approved achievement. */}
+                  {!locked && (
+                    <>
+                      <Button size="sm" variant="secondary" onClick={() => { setEditingInternship(i); setShowForm(true); }}>
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="danger" onClick={() => handleDelete(i.id)}>Delete</Button>
+                    </>
+                  )}
+                </div>
+              </FlatCard>
+            );
+          })}
         </div>
       )}
 

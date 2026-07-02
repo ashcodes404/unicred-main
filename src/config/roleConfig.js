@@ -16,6 +16,7 @@ export const ROLE_CONFIG = {
     nav: [
       { label: 'Dashboard',        path: '/student',                  icon: 'LayoutDashboard' },
       { label: 'Subjects',         path: '/student/subjects',         icon: 'BookOpen' },
+      { label: 'Syllabus',         path: '/student/syllabus',         icon: 'BookOpen' },
       { label: 'My Session',       path: '/student/session',          icon: 'Calendar' },
       { label: 'Results',          path: '/student/results',          icon: 'BarChart2' },
       { label: 'CGPA',             path: '/student/cgpa',             icon: 'TrendingUp' },
@@ -37,6 +38,7 @@ export const ROLE_CONFIG = {
       { label: 'Dashboard',        path: '/faculty',                  icon: 'LayoutDashboard' },
       { label: 'My Profile',       path: '/faculty/profile',          icon: 'User' },
       { label: 'My Assignments',   path: '/faculty/assignments',      icon: 'BookOpen' },
+      { label: 'Syllabus',         path: '/faculty/syllabus',         icon: 'BookOpen' },
       { label: 'Attendance',       path: '/faculty/attendance',       icon: 'CalendarCheck' },
       { label: 'Upload Marks',     path: '/faculty/marks',            icon: 'Upload' },
       { label: 'Reappear Marks',   path: '/faculty/reappear',         icon: 'RefreshCcw' },
@@ -57,6 +59,7 @@ export const ROLE_CONFIG = {
       { label: 'My Profile',       path: '/faculty/profile',          icon: 'User' },
       { label: 'Sessions',         path: '/hod/sessions',             icon: 'CalendarRange' },
       { label: 'Subjects',         path: '/hod/subjects',             icon: 'BookOpen' },
+      { label: 'Syllabus',         path: '/hod/syllabus',             icon: 'BookOpen' },
       { label: 'Assignments',      path: '/hod/assignments',          icon: 'Users' },
       { label: 'Results',          path: '/hod/results',              icon: 'BarChart2' },
       { label: 'Reappear',         path: '/hod/reappear',             icon: 'RefreshCcw' },
@@ -74,7 +77,7 @@ export const ROLE_CONFIG = {
     nav: [
       { label: 'Dashboard',        path: '/admin',                    icon: 'LayoutDashboard' },
       { label: 'Invite Member',    path: '/admin/invite',             icon: 'UserPlus' },
-      { label: 'Timetables',       path: '/admin/timetables',         icon: 'Clock' },
+      { label: 'Users',            path: '/admin/users',              icon: 'Users' },
       { label: 'Departments',      path: '/admin/departments',        icon: 'Building2' },
       { label: 'Settings',         path: '/admin/settings',           icon: 'Settings' },
       { label: 'Audit Logs',       path: '/admin/audit',              icon: 'Shield' },
