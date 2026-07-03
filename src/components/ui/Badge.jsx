@@ -11,34 +11,34 @@
 
 // ── Role colour map ───────────────────────────────────────────
 const ROLE_STYLES = {
-  student: { label: 'Student',  bg: 'rgba(56,189,248,0.12)',  color: '#38bdf8', border: 'rgba(56,189,248,0.25)' },
-  faculty: { label: 'Faculty',  bg: 'rgba(52,211,153,0.12)',  color: '#34d399', border: 'rgba(52,211,153,0.25)' },
-  hod:     { label: 'HOD',      bg: 'rgba(99,102,241,0.12)',  color: '#818cf8', border: 'rgba(99,102,241,0.25)' },
-  admin:   { label: 'Admin',    bg: 'rgba(251,191,36,0.12)',  color: '#fbbf24', border: 'rgba(251,191,36,0.25)' },
+  student: { label: 'Student',  bg: 'rgba(56,189,248,0.12)',  color: '#0284c7', border: 'rgba(56,189,248,0.25)' },
+  faculty: { label: 'Faculty',  bg: 'rgba(52,211,153,0.12)',  color: '#059669', border: 'rgba(52,211,153,0.25)' },
+  hod:     { label: 'HOD',      bg: 'rgba(99,102,241,0.12)',  color: '#4f46e5', border: 'rgba(99,102,241,0.25)' },
+  admin:   { label: 'Admin',    bg: 'rgba(251,191,36,0.12)',  color: '#d97706', border: 'rgba(251,191,36,0.25)' },
 }
 
 // ── Status colour map ─────────────────────────────────────────
 const STATUS_STYLES = {
-  active:    { label: 'Active',    bg: 'rgba(52,211,153,0.12)',  color: '#34d399', border: 'rgba(52,211,153,0.25)' },
-  inactive:  { label: 'Inactive',  bg: 'rgba(248,113,113,0.12)', color: '#f87171', border: 'rgba(248,113,113,0.25)' },
-  verified:  { label: 'Verified',  bg: 'rgba(52,211,153,0.12)',  color: '#34d399', border: 'rgba(52,211,153,0.25)' },
-  unverified:{ label: 'Unverified',bg: 'rgba(251,191,36,0.12)',  color: '#fbbf24', border: 'rgba(251,191,36,0.25)' },
-  assigned:  { label: 'Assigned',  bg: 'rgba(99,102,241,0.12)',  color: '#818cf8', border: 'rgba(99,102,241,0.25)' },
-  unassigned:{ label: 'Unassigned',bg: 'rgba(71,85,105,0.2)',    color: '#94a3b8', border: 'rgba(71,85,105,0.3)' },
+  active:    { label: 'Active',    bg: 'rgba(52,211,153,0.12)',  color: '#059669', border: 'rgba(52,211,153,0.25)' },
+  inactive:  { label: 'Inactive',  bg: 'rgba(248,113,113,0.12)', color: '#dc2626', border: 'rgba(248,113,113,0.25)' },
+  verified:  { label: 'Verified',  bg: 'rgba(52,211,153,0.12)',  color: '#059669', border: 'rgba(52,211,153,0.25)' },
+  unverified:{ label: 'Unverified',bg: 'rgba(251,191,36,0.12)',  color: '#d97706', border: 'rgba(251,191,36,0.25)' },
+  assigned:  { label: 'Assigned',  bg: 'rgba(99,102,241,0.12)',  color: '#4f46e5', border: 'rgba(99,102,241,0.25)' },
+  unassigned:{ label: 'Unassigned',bg: 'rgba(71,85,105,0.2)',    color: '#64748b', border: 'rgba(71,85,105,0.3)' },
   // Achievement / review verdict statuses
-  pending:   { label: 'Pending',   bg: 'rgba(251,191,36,0.12)',  color: '#fbbf24', border: 'rgba(251,191,36,0.25)' },
-  approved:  { label: 'Approved',  bg: 'rgba(52,211,153,0.12)',  color: '#34d399', border: 'rgba(52,211,153,0.25)' },
-  rejected:  { label: 'Rejected',  bg: 'rgba(248,113,113,0.12)', color: '#f87171', border: 'rgba(248,113,113,0.25)' },
+  pending:   { label: 'Pending',   bg: 'rgba(251,191,36,0.12)',  color: '#d97706', border: 'rgba(251,191,36,0.25)' },
+  approved:  { label: 'Approved',  bg: 'rgba(52,211,153,0.12)',  color: '#059669', border: 'rgba(52,211,153,0.25)' },
+  rejected:  { label: 'Rejected',  bg: 'rgba(248,113,113,0.12)', color: '#dc2626', border: 'rgba(248,113,113,0.25)' },
 }
 
 // ── Preset colour shortcuts ───────────────────────────────────
 const COLOR_MAP = {
-  accent:  { bg: 'rgba(99,102,241,0.12)',  color: '#818cf8', border: 'rgba(99,102,241,0.25)' },
-  sky:     { bg: 'rgba(56,189,248,0.12)',  color: '#38bdf8', border: 'rgba(56,189,248,0.25)' },
-  success: { bg: 'rgba(52,211,153,0.12)',  color: '#34d399', border: 'rgba(52,211,153,0.25)' },
-  warning: { bg: 'rgba(251,191,36,0.12)',  color: '#fbbf24', border: 'rgba(251,191,36,0.25)' },
-  danger:  { bg: 'rgba(248,113,113,0.12)', color: '#f87171', border: 'rgba(248,113,113,0.25)' },
-  muted:   { bg: 'rgba(71,85,105,0.2)',    color: '#94a3b8', border: 'rgba(71,85,105,0.3)' },
+  accent:  { bg: 'rgba(99,102,241,0.12)',  color: '#4f46e5', border: 'rgba(99,102,241,0.25)' },
+  sky:     { bg: 'rgba(56,189,248,0.12)',  color: '#0284c7', border: 'rgba(56,189,248,0.25)' },
+  success: { bg: 'rgba(52,211,153,0.12)',  color: '#059669', border: 'rgba(52,211,153,0.25)' },
+  warning: { bg: 'rgba(251,191,36,0.12)',  color: '#d97706', border: 'rgba(251,191,36,0.25)' },
+  danger:  { bg: 'rgba(248,113,113,0.12)', color: '#dc2626', border: 'rgba(248,113,113,0.25)' },
+  muted:   { bg: 'rgba(71,85,105,0.2)',    color: '#64748b', border: 'rgba(71,85,105,0.3)' },
 }
 
 /**

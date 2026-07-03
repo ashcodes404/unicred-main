@@ -9,6 +9,7 @@ import { useRef, useState } from 'react'
 import { Avatar } from '@/components/profile/ProfileView'
 import { ImageCropper } from '@/components/ui/ImageCropper'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { uploadFile } from '@/api/uploads.api'
 
 export function AvatarUpload({ value, onChange, disabled }) {
@@ -16,6 +17,23 @@ export function AvatarUpload({ value, onChange, disabled }) {
   const [cropState, setCropState] = useState(null) // { src, name }
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+  const [confirm, setConfirm] = useState(null) // null | 'pick' | 'remove'
+
+  // Confirm before changing/removing the profile photo.
+  function requestPick() {
+    if (disabled || uploading) return
+    setConfirm('pick')
+  }
+  function requestRemove() {
+    if (disabled) return
+    setConfirm('remove')
+  }
+  function handleConfirm() {
+    const action = confirm
+    setConfirm(null)
+    if (action === 'pick') inputRef.current?.click()
+    else if (action === 'remove') onChange?.('')
+  }
 
   function handlePick(e) {
     const file = e.target.files?.[0]
@@ -53,11 +71,11 @@ export function AvatarUpload({ value, onChange, disabled }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePick} style={{ display: 'none' }} />
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Button size="sm" variant="secondary" type="button" onClick={() => inputRef.current?.click()} disabled={disabled || uploading}>
+          <Button size="sm" variant="secondary" type="button" onClick={requestPick} disabled={disabled || uploading}>
             {uploading ? 'Uploading…' : value ? 'Change photo' : 'Upload photo'}
           </Button>
           {value && !uploading && (
-            <Button size="sm" variant="ghost" type="button" onClick={() => onChange?.('')} disabled={disabled}>
+            <Button size="sm" variant="ghost" type="button" onClick={requestRemove} disabled={disabled}>
               Remove
             </Button>
           )}
@@ -76,6 +94,22 @@ export function AvatarUpload({ value, onChange, disabled }) {
           onConfirm={handleCropped}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={!!confirm}
+        title={confirm === 'remove' ? 'Remove photo?' : 'Change photo?'}
+        message={
+          confirm === 'remove'
+            ? 'Are you sure you want to remove your profile photo?'
+            : value
+              ? 'Are you sure you want to change your profile photo?'
+              : 'Are you sure you want to upload a profile photo?'
+        }
+        confirmText={confirm === 'remove' ? 'Yes, remove' : 'Yes, continue'}
+        confirmVariant={confirm === 'remove' ? 'danger' : 'primary'}
+        onConfirm={handleConfirm}
+        onCancel={() => setConfirm(null)}
+      />
     </div>
   )
 }

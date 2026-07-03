@@ -107,6 +107,13 @@ export function useUpdateDepartment() {
     onSuccess: (responseData, variables) => {
       queryClient.invalidateQueries({ queryKey: DEPT_KEYS.all() })
       queryClient.invalidateQueries({ queryKey: DEPT_KEYS.byId(variables.id) })
+      // Assigning/changing an HOD flips roles in the DB (new HOD → 'hod',
+      // ex-HOD → 'faculty'). Refresh the faculty/user caches so the HOD
+      // picker and the admin Users list reflect the new roles immediately —
+      // otherwise the just-promoted HOD keeps showing as available faculty.
+      queryClient.invalidateQueries({ queryKey: ['faculties'] })
+      queryClient.invalidateQueries({ queryKey: ['faculty'] })
+      queryClient.invalidateQueries({ queryKey: ['users'] })
       toastSuccess('Department updated successfully.')
     },
 

@@ -82,7 +82,7 @@ function AssignmentForm({ form, setForm, sessions, subjects, faculties, facultyL
         required
       />
       {/* Semester and Batch on one row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         <Input
           label="Semester"
           value={form.semesterNumber}

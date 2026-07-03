@@ -15,7 +15,7 @@
 //     (stored in location.state.from by ProtectedRoute)
 // ─────────────────────────────────────────────────────────────
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { AuthLayout }  from '@/layouts/AuthLayout'
@@ -57,6 +57,24 @@ export default function Login() {
   const [errors, setErrors] = useState({ email: '', password: '' })
 
   const { login, loading, error: apiError, clearError } = useAuth()
+
+  // Pressing the browser Back button on the login page should ALWAYS take the
+  // user to the landing page — every time, no matter how they got here.
+  //
+  // We push a sentinel history entry so a Back press fires `popstate`. In the
+  // handler we (1) re-push the sentinel — so the trap is never "used up" and
+  // repeated Back presses keep working, and this also clears the stale forward
+  // entry that otherwise leaves you stuck on /auth/login — then (2) redirect to
+  // the landing page.
+  useEffect(() => {
+    window.history.pushState(null, '', window.location.href)
+    const handlePopState = () => {
+      window.history.pushState(null, '', window.location.href)
+      navigate('/', { replace: true })
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [navigate])
 
   // ── Validation ────────────────────────────────────────────
 

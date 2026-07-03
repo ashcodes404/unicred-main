@@ -72,7 +72,7 @@ function ToastItem({ id, type, message, duration }) {
         borderRadius:  'var(--radius-md)',
         background:    'var(--bg-elevated)',
         border:        `1px solid ${styles.border}`,
-        boxShadow:     '0 8px 24px rgba(0,0,0,0.4)',
+        boxShadow:     '0 8px 24px rgba(15,23,42,0.14)',
         backdropFilter: 'blur(12px)',
         minWidth:       280,
         maxWidth:       380,

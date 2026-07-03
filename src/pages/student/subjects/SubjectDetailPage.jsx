@@ -101,10 +101,10 @@ export default function SubjectDetailPage() {
 
       {/* ── Subject info card ──────────────────────────────── */}
       <div style={{
-        background:           'rgba(22,27,39,0.8)',
+        background:           'rgba(255, 255, 255,0.8)',
         backdropFilter:       'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        border:               '1px solid rgba(255,255,255,0.07)',
+        border:               '1px solid rgba(15,23,42,0.07)',
         borderRadius:         'var(--radius-lg)',
         padding:              '24px',
         marginBottom:          24,

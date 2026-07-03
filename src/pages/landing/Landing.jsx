@@ -14,7 +14,7 @@ const CSS = `
   html{scroll-behavior:smooth}
   ::-webkit-scrollbar{width:5px}
   ::-webkit-scrollbar-track{background:transparent}
-  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px}
+  ::-webkit-scrollbar-thumb{background:rgba(15,23,42,.14);border-radius:99px}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
   @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
   @keyframes gtext{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
@@ -24,9 +24,9 @@ const CSS = `
   .d3{animation-delay:.24s!important}.d4{animation-delay:.32s!important}
   .d5{animation-delay:.40s!important}.d6{animation-delay:.48s!important}
   .fc{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;cursor:default}
-  .fc:hover{transform:translateY(-5px);border-color:rgba(99,102,241,.35)!important;box-shadow:0 16px 40px rgba(0,0,0,.3)!important}
-  .nl{text-decoration:none;color:rgba(148,163,184,.85);font-size:.875rem;font-weight:500;transition:color .15s}
-  .nl:hover{color:#f1f5f9}
+  .fc:hover{transform:translateY(-5px);border-color:rgba(99,102,241,.35)!important;box-shadow:0 16px 40px rgba(15,23,42,.12)!important}
+  .nl{text-decoration:none;color:rgba(71,85,105,.9);font-size:.875rem;font-weight:500;transition:color .15s}
+  .nl:hover{color:#0f172a}
 `
 
 function useCSS() {
@@ -53,7 +53,7 @@ function useReveal() {
 
 // Gradient text applied only to headline accents
 const GT = {
-  background: 'linear-gradient(120deg,#a5b4fc,#38bdf8)',
+  background: 'linear-gradient(120deg,#6366f1,#38bdf8)',
   backgroundSize: '200% 200%',
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',
@@ -76,7 +76,7 @@ function SectionTag({ children }) {
       padding: '4px 14px',
       fontSize: '.72rem',
       fontWeight: 600,
-      color: '#a5b4fc',
+      color: '#6366f1',
       letterSpacing: '.07em',
       textTransform: 'uppercase',
       marginBottom: 16,
@@ -88,17 +88,17 @@ function SectionTag({ children }) {
 function MockDash() {
   return (
     <div style={{
-      background: 'rgba(15,17,23,.95)',
-      border: '1px solid rgba(255,255,255,.1)',
+      background: 'rgba(255,255,255,.95)',
+      border: '1px solid rgba(15,23,42,.1)',
       borderRadius: 18,
       overflow: 'hidden',
       fontFamily: 'Inter,sans-serif',
-      boxShadow: '0 24px 64px rgba(0,0,0,.6)',
+      boxShadow: '0 24px 64px rgba(15,23,42,.16)',
       width: '100%',
       maxWidth: 480,
     }}>
       {/* Titlebar */}
-      <div style={{ background: 'rgba(255,255,255,.04)', borderBottom: '1px solid rgba(255,255,255,.07)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ background: 'rgba(15,23,42,.04)', borderBottom: '1px solid rgba(15,23,42,.07)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 6 }}>
         {['#f87171','#fbbf24','#34d399'].map(c => (
           <div key={c} style={{ width: 10, height: 10, borderRadius: '50%', background: c, opacity: .75 }} />
         ))}
@@ -109,9 +109,9 @@ function MockDash() {
 
       <div style={{ display: 'flex' }}>
         {/* Sidebar */}
-        <div style={{ width: 48, borderRight: '1px solid rgba(255,255,255,.06)', padding: '14px 10px', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+        <div style={{ width: 48, borderRight: '1px solid rgba(15,23,42,.06)', padding: '14px 10px', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
           <div style={{ width: 26, height: 26, borderRadius: 7, background: 'rgba(99,102,241,.25)', border: '1px solid rgba(99,102,241,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ width: 12, height: 2, background: '#818cf8', borderRadius: 2 }} />
+            <div style={{ width: 12, height: 2, background: '#4f46e5', borderRadius: 2 }} />
           </div>
           {[
             'rgba(56,189,248,.35)',
@@ -128,16 +128,16 @@ function MockDash() {
           {/* Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#f1f5f9' }}>Dashboard</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>Dashboard</div>
               <div style={{ fontSize: 10, color: 'rgba(148,163,184,.55)', marginTop: 1 }}>Semester 5 · EE Batch 2022</div>
             </div>
-            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(99,102,241,.2)', border: '1px solid rgba(99,102,241,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: '#818cf8' }}>RS</div>
+            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(99,102,241,.2)', border: '1px solid rgba(99,102,241,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: '#4f46e5' }}>RS</div>
           </div>
 
           {/* KPI row */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>
             {[
-              { l: 'CGPA',  v: '8.4', c: '#818cf8', bg: 'rgba(99,102,241,.1)' },
+              { l: 'CGPA',  v: '8.4', c: '#4f46e5', bg: 'rgba(99,102,241,.1)' },
               { l: 'Attend', v: '87%', c: '#34d399', bg: 'rgba(52,211,153,.1)' },
               { l: 'Rank',   v: '#12',  c: '#38bdf8', bg: 'rgba(56,189,248,.1)' },
             ].map(k => (
@@ -150,7 +150,7 @@ function MockDash() {
 
           {/* Bar chart */}
           <div>
-            <div style={{ fontSize: 10, color: 'rgba(148,163,184,.45)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.05em' }}>Subject Performance</div>
+            <div style={{ fontSize: 10, color: 'rgba(71,85,105,.55)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.05em' }}>Subject Performance</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 44 }}>
               {[88, 76, 91, 83, 70].map((h, i) => (
                 <div key={i} style={{ flex: 1, background: i === 2 ? 'rgba(99,102,241,.65)' : 'rgba(99,102,241,.22)', borderRadius: '3px 3px 0 0', height: `${h * .46}px` }} />
@@ -159,15 +159,15 @@ function MockDash() {
           </div>
 
           {/* Result rows */}
-          <div style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.06)', borderRadius: 8, overflow: 'hidden' }}>
-            <div style={{ padding: '6px 10px', borderBottom: '1px solid rgba(255,255,255,.05)', display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 9, color: 'rgba(148,163,184,.45)', textTransform: 'uppercase', letterSpacing: '.05em' }}>Recent Results</span>
-              <span style={{ fontSize: 9, color: '#818cf8' }}>View all →</span>
+          <div style={{ background: 'rgba(15,23,42,.03)', border: '1px solid rgba(15,23,42,.06)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ padding: '6px 10px', borderBottom: '1px solid rgba(15,23,42,.05)', display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 9, color: 'rgba(71,85,105,.55)', textTransform: 'uppercase', letterSpacing: '.05em' }}>Recent Results</span>
+              <span style={{ fontSize: 9, color: '#4f46e5' }}>View all →</span>
             </div>
             {[['Data Structures', 88], ['Digital Circuits', 76], ['Mathematics III', 91]].map(([name, mark]) => (
-              <div key={name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', borderBottom: '1px solid rgba(255,255,255,.04)' }}>
-                <span style={{ fontSize: 10, color: 'rgba(241,245,249,.8)', fontWeight: 500 }}>{name}</span>
-                <span style={{ fontSize: 10, fontWeight: 700, color: mark >= 85 ? '#34d399' : '#818cf8' }}>{mark}/100</span>
+              <div key={name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', borderBottom: '1px solid rgba(15,23,42,.04)' }}>
+                <span style={{ fontSize: 10, color: 'rgba(15,23,42,.8)', fontWeight: 500 }}>{name}</span>
+                <span style={{ fontSize: 10, fontWeight: 700, color: mark >= 85 ? '#34d399' : '#4f46e5' }}>{mark}/100</span>
               </div>
             ))}
           </div>
@@ -190,8 +190,8 @@ function Nav() {
     <nav style={{
       position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
       height: 60,
-      background: stuck ? 'rgba(15,17,23,.9)' : 'transparent',
-      borderBottom: stuck ? '1px solid rgba(255,255,255,.07)' : '1px solid transparent',
+      background: stuck ? 'rgba(255,255,255,.9)' : 'transparent',
+      borderBottom: stuck ? '1px solid rgba(15,23,42,.07)' : '1px solid transparent',
       backdropFilter: stuck ? 'blur(18px)' : 'none',
       WebkitBackdropFilter: stuck ? 'blur(18px)' : 'none',
       transition: 'background .25s, border-color .25s',
@@ -204,7 +204,7 @@ function Nav() {
             alt={APP_NAME}
             style={{ width: 30, height: 30, filter: 'drop-shadow(0 0 6px rgba(99,102,241,.5)) brightness(1.1)' }}
           />
-          <span style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: '1rem', color: '#f1f5f9', letterSpacing: '-.01em' }}>
+          <span style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: '1rem', color: '#0f172a', letterSpacing: '-.01em' }}>
             {APP_NAME}
           </span>
         </Link>
@@ -220,9 +220,9 @@ function Nav() {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <Link
             to={ROUTES.LOGIN}
-            style={{ padding: '7px 16px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600, color: '#94a3b8', textDecoration: 'none', transition: 'color .15s' }}
-            onMouseEnter={e => e.currentTarget.style.color = '#f1f5f9'}
-            onMouseLeave={e => e.currentTarget.style.color = '#94a3b8'}
+            style={{ padding: '7px 16px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600, color: '#475569', textDecoration: 'none', transition: 'color .15s' }}
+            onMouseEnter={e => e.currentTarget.style.color = '#0f172a'}
+            onMouseLeave={e => e.currentTarget.style.color = '#475569'}
           >
             Sign in
           </Link>
@@ -250,18 +250,18 @@ function Hero() {
   return (
     <section style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', paddingTop: 60, position: 'relative', overflow: 'hidden' }}>
       {/* Subtle grid */}
-      <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />
+      <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(15,23,42,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.03) 1px,transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />
       {/* Soft indigo glow top-left */}
       <div aria-hidden style={{ position: 'absolute', top: -120, left: -80, width: 480, height: 480, borderRadius: '50%', background: 'radial-gradient(circle,rgba(99,102,241,.14) 0%,transparent 65%)', filter: 'blur(48px)', pointerEvents: 'none' }} />
       {/* Soft sky glow bottom-right */}
       <div aria-hidden style={{ position: 'absolute', bottom: -80, right: -60, width: 360, height: 360, borderRadius: '50%', background: 'radial-gradient(circle,rgba(56,189,248,.1) 0%,transparent 65%)', filter: 'blur(48px)', pointerEvents: 'none' }} />
 
-      <Wrap style={{ padding: '72px 24px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 56, alignItems: 'center', width: '100%' }}>
+      <Wrap style={{ padding: '72px 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 56, alignItems: 'center', width: '100%' }}>
         {/* Left */}
         <div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(99,102,241,.1)', border: '1px solid rgba(99,102,241,.28)', borderRadius: 99, padding: '5px 14px 5px 8px', marginBottom: 28 }}>
             <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'rgba(99,102,241,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, color: '#fff' }}>✦</div>
-            <span style={{ fontSize: '.75rem', fontWeight: 600, color: '#a5b4fc', letterSpacing: '.04em' }}>Academic Management Platform</span>
+            <span style={{ fontSize: '.75rem', fontWeight: 600, color: '#6366f1', letterSpacing: '.04em' }}>Academic Management Platform</span>
           </div>
 
           <h1 style={{
@@ -270,7 +270,7 @@ function Hero() {
             fontSize: 'clamp(2.2rem,4vw,3.4rem)',
             lineHeight: 1.1,
             letterSpacing: '-.025em',
-            color: '#f1f5f9',
+            color: '#0f172a',
             marginBottom: 22,
           }}>
             Manage academics<br />
@@ -278,7 +278,7 @@ function Hero() {
             <span style={GT}>should be managed</span>
           </h1>
 
-          <p style={{ fontSize: '1.05rem', color: '#94a3b8', lineHeight: 1.75, marginBottom: 36, maxWidth: 440 }}>
+          <p style={{ fontSize: '1.05rem', color: '#475569', lineHeight: 1.75, marginBottom: 36, maxWidth: 440 }}>
             Unicred gives students, faculty, HODs and admins a single unified platform — from result publishing to timetables, course management, and student portfolios.
           </p>
 
@@ -300,13 +300,13 @@ function Hero() {
               to={ROUTES.LOGIN}
               style={{
                 padding: '12px 26px', borderRadius: 10, fontSize: '.95rem', fontWeight: 600,
-                color: '#94a3b8', textDecoration: 'none',
-                border: '1px solid rgba(255,255,255,.1)',
+                color: '#475569', textDecoration: 'none',
+                border: '1px solid rgba(15,23,42,.1)',
                 background: 'transparent',
                 transition: 'border-color .15s, color .15s',
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.22)'; e.currentTarget.style.color = '#f1f5f9' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.1)'; e.currentTarget.style.color = '#94a3b8' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(15,23,42,.22)'; e.currentTarget.style.color = '#0f172a' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(15,23,42,.1)'; e.currentTarget.style.color = '#475569' }}
             >
               Sign in
             </Link>
@@ -317,7 +317,7 @@ function Hero() {
             {[
               { label: 'Student', c: '#38bdf8' },
               { label: 'Faculty', c: '#34d399' },
-              { label: 'HOD',     c: '#818cf8' },
+              { label: 'HOD',     c: '#4f46e5' },
               { label: 'Admin',   c: '#fbbf24' },
             ].map(r => (
               <span key={r.label} style={{ padding: '4px 12px', borderRadius: 99, fontSize: '.75rem', fontWeight: 600, background: `${r.c}12`, border: `1px solid ${r.c}30`, color: r.c }}>
@@ -335,35 +335,35 @@ function Hero() {
           {/* Floating notification */}
           <div style={{
             position: 'absolute', bottom: 24, left: -16,
-            background: 'rgba(22,27,39,.92)',
+            background: 'rgba(255,255,255,.92)',
             border: '1px solid rgba(52,211,153,.3)',
             borderRadius: 12, padding: '10px 14px',
             display: 'flex', alignItems: 'center', gap: 10,
             backdropFilter: 'blur(12px)',
-            boxShadow: '0 8px 24px rgba(0,0,0,.4)',
+            boxShadow: '0 8px 24px rgba(15,23,42,.14)',
             animation: 'float 5s 1s ease-in-out infinite',
           }}>
             <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(52,211,153,.15)', border: '1px solid rgba(52,211,153,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>✓</div>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#f1f5f9' }}>Results Published</div>
-              <div style={{ fontSize: 10, color: 'rgba(148,163,184,.65)', marginTop: 1 }}>Semester 5 · EE 2022</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#0f172a' }}>Results Published</div>
+              <div style={{ fontSize: 10, color: 'rgba(71,85,105,.7)', marginTop: 1 }}>Semester 5 · EE 2022</div>
             </div>
           </div>
           {/* Second chip */}
           <div style={{
             position: 'absolute', top: 0, right: -12,
-            background: 'rgba(22,27,39,.92)',
+            background: 'rgba(255,255,255,.92)',
             border: '1px solid rgba(99,102,241,.3)',
             borderRadius: 12, padding: '10px 14px',
             display: 'flex', alignItems: 'center', gap: 10,
             backdropFilter: 'blur(12px)',
-            boxShadow: '0 8px 24px rgba(0,0,0,.4)',
+            boxShadow: '0 8px 24px rgba(15,23,42,.14)',
             animation: 'float 7s 0.5s ease-in-out infinite',
           }}>
             <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(99,102,241,.15)', border: '1px solid rgba(99,102,241,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>🔔</div>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#f1f5f9' }}>Timetable Approved</div>
-              <div style={{ fontSize: 10, color: 'rgba(148,163,184,.65)', marginTop: 1 }}>Admin verified</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#0f172a' }}>Timetable Approved</div>
+              <div style={{ fontSize: 10, color: 'rgba(71,85,105,.7)', marginTop: 1 }}>Admin verified</div>
             </div>
           </div>
         </div>
@@ -388,7 +388,7 @@ function FeaturesSection() {
       <Wrap>
         <div style={{ textAlign: 'center', marginBottom: 56 }}>
           <div className="rv"><SectionTag>Features</SectionTag></div>
-          <h2 className="rv d1" style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.5rem)', color: '#f1f5f9', letterSpacing: '-.02em', lineHeight: 1.15, marginBottom: 14 }}>
+          <h2 className="rv d1" style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.5rem)', color: '#0f172a', letterSpacing: '-.02em', lineHeight: 1.15, marginBottom: 14 }}>
             Everything your campus needs
           </h2>
           <p className="rv d2" style={{ fontSize: '1rem', color: '#64748b', maxWidth: 500, margin: '0 auto' }}>
@@ -418,8 +418,8 @@ function FeaturesSection() {
                 className={`rv fc d${i + 1}`}
                 style={{
                   gridColumn: colMap[i] ?? 'span 2',
-                  background: 'rgba(22,27,39,.7)',
-                  border: '1px solid rgba(255,255,255,.07)',
+                  background: 'rgba(255,255,255,.7)',
+                  border: '1px solid rgba(15,23,42,.07)',
                   borderRadius: 16,
                   padding: '26px 26px 30px',
                 }}
@@ -427,7 +427,7 @@ function FeaturesSection() {
                 <div style={{ width: 46, height: 46, borderRadius: 11, background: `${f.color}16`, border: `1px solid ${f.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, marginBottom: 16 }}>
                   {f.icon}
                 </div>
-                <h3 style={{ fontSize: '.95rem', fontWeight: 700, color: '#f1f5f9', marginBottom: 8, fontFamily: 'Outfit,sans-serif' }}>{f.title}</h3>
+                <h3 style={{ fontSize: '.95rem', fontWeight: 700, color: '#0f172a', marginBottom: 8, fontFamily: 'Outfit,sans-serif' }}>{f.title}</h3>
                 <p style={{ fontSize: '.85rem', color: '#64748b', lineHeight: 1.7 }}>{f.desc}</p>
                 <div style={{ height: 2, background: `linear-gradient(90deg,${f.color}55,transparent)`, borderRadius: 2, marginTop: 20 }} />
               </div>
@@ -441,18 +441,18 @@ function FeaturesSection() {
 
 // ─── WORKFLOW ────────────────────────────────────────────────
 const STEPS = [
-  { n: '01', color: '#6366f1', icon: '🏛', title: 'Admin sets up the school', desc: 'Creates departments, assigns HODs, manages faculty accounts, and verifies timetables once HODs submit them for approval.' },
-  { n: '02', color: '#38bdf8', icon: '📋', title: 'HOD manages academics', desc: 'Defines course offerings per session, assigns faculty to subjects and batches, reviews result submissions, and publishes final results.' },
-  { n: '03', color: '#34d399', icon: '🎓', title: 'Faculty && students work', desc: 'Faculty upload marks and add internal assessments. Students view real-time results, CGPA trends, timetables, and manage their academic profile.' },
+  { n: '01', color: '#4f46e5', icon: '🏛', title: 'Admin sets up the school', desc: 'Creates departments, assigns HODs, manages faculty accounts, and verifies timetables once HODs submit them for approval.' },
+  { n: '02', color: '#0284c7', icon: '📋', title: 'HOD manages academics', desc: 'Defines course offerings per session, assigns faculty to subjects and batches, reviews result submissions, and publishes final results.' },
+  { n: '03', color: '#059669', icon: '🎓', title: 'Faculty & students work', desc: 'Faculty upload marks and add internal assessments. Students view real-time results, CGPA trends, timetables, and manage their academic profile.' },
 ]
 
 function WorkflowSection() {
   return (
-    <section id="workflow" style={{ padding: '96px 0', background: 'rgba(22,27,39,.25)' }}>
+    <section id="workflow" style={{ padding: '96px 0', background: 'rgba(255,255,255,.25)' }}>
       <Wrap>
         <div style={{ textAlign: 'center', marginBottom: 56 }}>
           <div className="rv"><SectionTag>Workflow</SectionTag></div>
-          <h2 className="rv d1" style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.5rem)', color: '#f1f5f9', letterSpacing: '-.02em', lineHeight: 1.15 }}>
+          <h2 className="rv d1" style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.5rem)', color: '#0f172a', letterSpacing: '-.02em', lineHeight: 1.15 }}>
             Up and running in three steps
           </h2>
         </div>
@@ -460,15 +460,15 @@ function WorkflowSection() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 24 }}>
           {STEPS.map((s, i) => (
             <div key={s.n} className={`rv d${i + 1}`}>
-              <div style={{ background: 'rgba(15,17,23,.85)', border: '1px solid rgba(255,255,255,.07)', borderRadius: 16, padding: '30px 26px', height: '100%' }}>
+              <div style={{ background: 'rgba(255,255,255,.85)', border: '1px solid rgba(15,23,42,.07)', borderRadius: 16, padding: '30px 26px', height: '100%' }}>
                 {/* Step number + icon */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
                   <div style={{ width: 48, height: 48, borderRadius: 13, background: `${s.color}16`, border: `1px solid ${s.color}35`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>
                     {s.icon}
                   </div>
-                  <span style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 900, fontSize: '1.8rem', color: `${s.color}28`, lineHeight: 1 }}>{s.n}</span>
+                  <span style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 900, fontSize: '1.8rem', color: `${s.color}59`, lineHeight: 1 }}>{s.n}</span>
                 </div>
-                <h3 style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 700, fontSize: '1rem', color: '#f1f5f9', marginBottom: 10 }}>{s.title}</h3>
+                <h3 style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 700, fontSize: '1rem', color: '#0f172a', marginBottom: 10 }}>{s.title}</h3>
                 <p style={{ fontSize: '.875rem', color: '#64748b', lineHeight: 1.7 }}>{s.desc}</p>
               </div>
             </div>
@@ -504,7 +504,7 @@ const ROLES = [
     ],
   },
   {
-    id: 'hod', label: 'HOD', color: '#818cf8', icon: '🏛',
+    id: 'hod', label: 'HOD', color: '#4f46e5', icon: '🏛',
     tagline: 'Complete control over your department.',
     items: [
       'Create sessions and manage course offerings',
@@ -536,7 +536,7 @@ function RolesSection() {
       <Wrap>
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
           <div className="rv"><SectionTag>Role Portals</SectionTag></div>
-          <h2 className="rv d1" style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.5rem)', color: '#f1f5f9', letterSpacing: '-.02em', lineHeight: 1.15 }}>
+          <h2 className="rv d1" style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.5rem)', color: '#0f172a', letterSpacing: '-.02em', lineHeight: 1.15 }}>
             One platform, four experiences
           </h2>
         </div>
@@ -550,7 +550,7 @@ function RolesSection() {
               style={{
                 padding: '8px 20px',
                 borderRadius: 99,
-                border: `1px solid ${active === r.id ? r.color + '55' : 'rgba(255,255,255,.08)'}`,
+                border: `1px solid ${active === r.id ? r.color + '55' : 'rgba(15,23,42,.08)'}`,
                 background: active === r.id ? `${r.color}15` : 'transparent',
                 color: active === r.id ? r.color : '#64748b',
                 fontSize: '.875rem',
@@ -571,12 +571,12 @@ function RolesSection() {
         <div
           className="rv"
           style={{
-            background: 'rgba(22,27,39,.7)',
+            background: 'rgba(255,255,255,.7)',
             border: `1px solid ${role.color}28`,
             borderRadius: 20,
             padding: '40px 40px',
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: 40,
             alignItems: 'center',
           }}
@@ -586,10 +586,10 @@ function RolesSection() {
             <div style={{ width: 56, height: 56, borderRadius: 15, background: `${role.color}16`, border: `1px solid ${role.color}35`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, marginBottom: 18 }}>
               {role.icon}
             </div>
-            <h3 style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: '1.6rem', color: '#f1f5f9', marginBottom: 8 }}>
+            <h3 style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: '1.6rem', color: '#0f172a', marginBottom: 8 }}>
               {role.label} Portal
             </h3>
-            <p style={{ fontSize: '.95rem', color: '#94a3b8', lineHeight: 1.65, marginBottom: 28 }}>
+            <p style={{ fontSize: '.95rem', color: '#475569', lineHeight: 1.65, marginBottom: 28 }}>
               {role.tagline}
             </p>
             <Link
@@ -625,8 +625,8 @@ function RolesSection() {
                   alignItems: 'flex-start',
                   gap: 12,
                   padding: '12px 16px',
-                  background: 'rgba(255,255,255,.03)',
-                  border: '1px solid rgba(255,255,255,.06)',
+                  background: 'rgba(15,23,42,.03)',
+                  border: '1px solid rgba(15,23,42,.06)',
                   borderRadius: 10,
                 }}
               >
@@ -635,7 +635,7 @@ function RolesSection() {
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
                 </div>
-                <span style={{ fontSize: '.85rem', color: '#94a3b8', lineHeight: 1.55 }}>{item}</span>
+                <span style={{ fontSize: '.85rem', color: '#475569', lineHeight: 1.55 }}>{item}</span>
               </div>
             ))}
           </div>
@@ -653,7 +653,7 @@ function CTASection() {
         <div
           className="rv"
           style={{
-            background: 'rgba(22,27,39,.8)',
+            background: 'rgba(255,255,255,.8)',
             border: '1px solid rgba(99,102,241,.22)',
             borderRadius: 20,
             padding: '64px 48px',
@@ -665,7 +665,7 @@ function CTASection() {
           {/* Subtle top glow */}
           <div aria-hidden style={{ position: 'absolute', top: -80, left: '50%', transform: 'translateX(-50%)', width: 360, height: 200, background: 'radial-gradient(ellipse,rgba(99,102,241,.12) 0%,transparent 70%)', pointerEvents: 'none' }} />
 
-          <h2 style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 900, fontSize: 'clamp(1.8rem,3vw,2.6rem)', color: '#f1f5f9', letterSpacing: '-.02em', lineHeight: 1.15, marginBottom: 16, position: 'relative' }}>
+          <h2 style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 900, fontSize: 'clamp(1.8rem,3vw,2.6rem)', color: '#0f172a', letterSpacing: '-.02em', lineHeight: 1.15, marginBottom: 16, position: 'relative' }}>
             Ready to modernise your campus?
           </h2>
           <p style={{ fontSize: '1rem', color: '#64748b', maxWidth: 420, margin: '0 auto 36px', lineHeight: 1.7, position: 'relative' }}>
@@ -682,9 +682,9 @@ function CTASection() {
             </Link>
             <Link
               to={ROUTES.LOGIN}
-              style={{ padding: '13px 30px', borderRadius: 10, fontSize: '.95rem', fontWeight: 600, color: '#94a3b8', textDecoration: 'none', border: '1px solid rgba(255,255,255,.1)', background: 'transparent', transition: 'border-color .15s,color .15s' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.22)'; e.currentTarget.style.color = '#f1f5f9' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,.1)'; e.currentTarget.style.color = '#94a3b8' }}
+              style={{ padding: '13px 30px', borderRadius: 10, fontSize: '.95rem', fontWeight: 600, color: '#475569', textDecoration: 'none', border: '1px solid rgba(15,23,42,.1)', background: 'transparent', transition: 'border-color .15s,color .15s' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(15,23,42,.22)'; e.currentTarget.style.color = '#0f172a' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(15,23,42,.1)'; e.currentTarget.style.color = '#475569' }}
             >
               Sign in
             </Link>
@@ -698,17 +698,17 @@ function CTASection() {
 // ─── FOOTER ──────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer style={{ borderTop: '1px solid rgba(255,255,255,.06)', padding: '36px 0' }}>
+    <footer style={{ borderTop: '1px solid rgba(15,23,42,.06)', padding: '36px 0' }}>
       <Wrap style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <img src="/unicred-logo.png" alt={APP_NAME} style={{ width: 26, height: 26, filter: 'drop-shadow(0 0 5px rgba(99,102,241,.4)) brightness(1.1)' }} />
-          <span style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 700, color: '#f1f5f9', fontSize: '.9rem' }}>{APP_NAME}</span>
+          <span style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 700, color: '#0f172a', fontSize: '.9rem' }}>{APP_NAME}</span>
           <span style={{ fontSize: '.78rem', color: '#334155', marginLeft: 8 }}>© {new Date().getFullYear()}</span>
         </div>
         <div style={{ display: 'flex', gap: 24 }}>
           {[['#features','Features'],['#workflow','Workflow'],['#roles','Roles']].map(([h, l]) => (
             <a key={l} href={h} style={{ fontSize: '.82rem', color: '#475569', textDecoration: 'none', transition: 'color .15s' }}
-              onMouseEnter={e => e.currentTarget.style.color = '#94a3b8'}
+              onMouseEnter={e => e.currentTarget.style.color = '#475569'}
               onMouseLeave={e => e.currentTarget.style.color = '#475569'}>{l}</a>
           ))}
         </div>
@@ -723,7 +723,7 @@ export default function Landing() {
   useReveal()
 
   return (
-    <div style={{ background: '#0f1117', minHeight: '100vh', overflowX: 'hidden', fontFamily: 'Inter,system-ui,sans-serif' }}>
+    <div style={{ background: '#e6eaf2', minHeight: '100vh', overflowX: 'hidden', fontFamily: 'Inter,system-ui,sans-serif' }}>
       <Nav />
       <Hero />
       <FeaturesSection />

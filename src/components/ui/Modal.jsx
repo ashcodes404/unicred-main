@@ -89,7 +89,7 @@ export function Modal({
         style={{
           position:   'absolute',
           inset:       0,
-          background: 'rgba(0, 0, 0, 0.65)',
+          background: 'rgba(15, 23, 42, 0.45)',
           backdropFilter: 'blur(4px)',
         }}
       />
@@ -103,11 +103,11 @@ export function Modal({
           maxHeight:          '90vh',
           display:           'flex',
           flexDirection:     'column',
-          background:        'rgba(22, 27, 39, 0.92)',
+          background:        'rgba(255, 255, 255, 0.92)',
           backdropFilter:    'blur(24px)',
           WebkitBackdropFilter: 'blur(24px)',
-          border:            '1px solid rgba(255,255,255,0.10)',
-          boxShadow:         '0 24px 64px rgba(0,0,0,0.6)',
+          border:            '1px solid rgba(15,23,42,0.10)',
+          boxShadow:         '0 24px 64px rgba(15,23,42,0.18)',
           borderRadius:      'var(--radius-xl)',
           animation:         'fadeIn 0.2s ease',
         }}

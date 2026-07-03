@@ -56,10 +56,10 @@ function StatCard({ icon, label, value, sub, color, to, loading }) {
     <Link to={to} style={{ textDecoration: 'none', flex: 1, minWidth: 170 }}>
       <div
         style={{
-          background:        'rgba(22,27,39,0.8)',
+          background:        'rgba(255, 255, 255,0.8)',
           backdropFilter:    'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
-          border:            '1px solid rgba(255,255,255,0.07)',
+          border:            '1px solid rgba(15,23,42,0.07)',
           borderRadius:      'var(--radius-lg)',
           padding:           '22px',
           transition:        'border-color 0.2s ease, transform 0.18s ease',
@@ -72,7 +72,7 @@ function StatCard({ icon, label, value, sub, color, to, loading }) {
           e.currentTarget.style.transform   = 'translateY(-3px)'
         }}
         onMouseLeave={e => {
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'
+          e.currentTarget.style.borderColor = 'rgba(15,23,42,0.07)'
           e.currentTarget.style.transform   = 'translateY(0)'
         }}
       >

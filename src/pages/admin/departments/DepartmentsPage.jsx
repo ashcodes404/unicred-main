@@ -23,6 +23,7 @@ import { PageHeader }  from '@/components/ui/PageHeader'
 import { Button }      from '@/components/ui/Button'
 import { Input }       from '@/components/ui/Input'
 import { Modal }       from '@/components/ui/Modal'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Badge }       from '@/components/ui/Badge'
 import { CardLoader }  from '@/components/ui/Loader'
 import { Spinner }     from '@/components/ui/Loader'
@@ -47,10 +48,10 @@ function KpiCard({ icon, label, value, color, loading }) {
   return (
     <div style={{
       flex: 1, minWidth: 160,
-      background: 'rgba(22,27,39,0.8)',
+      background: 'rgba(255, 255, 255,0.8)',
       backdropFilter: 'blur(16px)',
       WebkitBackdropFilter: 'blur(16px)',
-      border: '1px solid rgba(255,255,255,0.07)',
+      border: '1px solid rgba(15,23,42,0.07)',
       borderRadius: 'var(--radius-lg)',
       padding: '20px 22px',
       display: 'flex', alignItems: 'center', gap: 14,
@@ -74,6 +75,7 @@ function KpiCard({ icon, label, value, color, loading }) {
 function AssignHodModal({ department, isOpen, onClose }) {
   const [search, setSearch] = useState('')
   const [selectedUserId, setSelectedUserId] = useState(null)
+  const [askConfirm, setAskConfirm] = useState(false)
   // Only fetch faculty from THIS department — server filters via ?departmentId=x
   const { data: faculties = [], isLoading: facultiesLoading } = useFaculties(department?.id)
   const { mutate: updateDept, isPending: updating } = useUpdateDepartment()
@@ -92,16 +94,25 @@ function AssignHodModal({ department, isOpen, onClose }) {
   })
 
 
-  function handleConfirm() {
-    if (!selectedUserId) return
+  function doAssign() {
+    setAskConfirm(false)
     updateDept({ id: department.id, hodUserId: selectedUserId }, {
       onSuccess: () => { onClose(); setSelectedUserId(null); setSearch('') },
     })
   }
 
-  function handleClose() { setSelectedUserId(null); setSearch(''); onClose() }
+  function handleConfirm() {
+    if (!selectedUserId) return
+    // Always confirm before assigning/changing the HOD.
+    setAskConfirm(true)
+  }
+
+  function handleClose() { setSelectedUserId(null); setSearch(''); setAskConfirm(false); onClose() }
+
+  const selectedName = faculties.find(f => f.userId === selectedUserId)?.user?.name
 
   return (
+    <>
     <Modal isOpen={isOpen} onClose={handleClose} title={`Assign HOD — ${department?.name}`} maxWidth={520}>
 
       {/* Current HOD banner */}
@@ -197,6 +208,21 @@ function AssignHodModal({ department, isOpen, onClose }) {
         </Button>
       </Modal.Footer>
     </Modal>
+
+    <ConfirmDialog
+      isOpen={askConfirm}
+      title={department?.hodUserId ? 'Change HOD?' : 'Assign HOD?'}
+      message={
+        department?.hodUserId
+          ? `Are you sure you want to change the HOD of ${department?.name} to ${selectedName || 'this faculty'}? This will replace the current HOD.`
+          : `Are you sure you want to assign ${selectedName || 'this faculty'} as HOD of ${department?.name}?`
+      }
+      confirmText="Yes, confirm"
+      loading={updating}
+      onConfirm={doAssign}
+      onCancel={() => setAskConfirm(false)}
+    />
+    </>
   )
 }
 

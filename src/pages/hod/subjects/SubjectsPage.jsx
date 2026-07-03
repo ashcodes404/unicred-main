@@ -52,11 +52,11 @@ function CreateSubjectModal({ isOpen, onClose }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {f('Course code', 'courseCode', 'e.g. EE301')}
           {f('Subject name', 'name', 'e.g. Digital Circuits')}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
             <Input label="Credits" value={form.credits} onChange={e => setForm(p => ({ ...p, credits: e.target.value }))} placeholder="3" />
             <Select label="Type" value={form.subjectType} onChange={e => setForm(p => ({ ...p, subjectType: e.target.value }))} options={TYPE_OPTS} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
             <Input label="Passing marks" value={form.passingMarks} onChange={e => setForm(p => ({ ...p, passingMarks: e.target.value }))} placeholder="40" />
             <Input label="Total marks"   value={form.totalMarks}   onChange={e => setForm(p => ({ ...p, totalMarks:   e.target.value }))} placeholder="100" />
           </div>
@@ -94,7 +94,7 @@ function AddOfferingModal({ isOpen, onClose, sessionId }) {
       <form onSubmit={handleSubmit} noValidate>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Select label="Subject" value={form.subjectId} onChange={e => setForm(p => ({ ...p, subjectId: e.target.value }))} options={subjectOpts} placeholder="Select subject" required />
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
             <Input label="Semester" value={form.semesterNumber} onChange={e => setForm(p => ({ ...p, semesterNumber: e.target.value }))} placeholder="1–8" required />
             <Input label="Batch year" value={form.batchYear} onChange={e => setForm(p => ({ ...p, batchYear: e.target.value }))} placeholder="e.g. 2022" required />
           </div>

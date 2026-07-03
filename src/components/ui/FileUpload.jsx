@@ -18,6 +18,7 @@
 
 import { useRef, useState } from "react";
 import { uploadFile } from "../../api/uploads.api";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export function FileUpload({
   label,
@@ -31,8 +32,26 @@ export function FileUpload({
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState(""); // upload-specific error
+  const [confirm, setConfirm] = useState(null); // null | "pick" | "remove"
 
   const hasError = !!(error || localError);
+
+  // Confirm before opening the picker / clearing, so photos/PDFs aren't
+  // changed by accident.
+  function requestPick() {
+    if (disabled || uploading) return;
+    setConfirm("pick");
+  }
+  function requestRemove() {
+    if (disabled) return;
+    setConfirm("remove");
+  }
+  function handleConfirm() {
+    const action = confirm;
+    setConfirm(null);
+    if (action === "pick") inputRef.current?.click();
+    else if (action === "remove") { setLocalError(""); onChange?.(""); }
+  }
 
   async function handleFile(e) {
     const file = e.target.files?.[0];
@@ -75,7 +94,7 @@ export function FileUpload({
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <button
           type="button"
-          onClick={() => inputRef.current?.click()}
+          onClick={requestPick}
           disabled={disabled || uploading}
           style={{
             fontSize:     "0.8rem",
@@ -105,7 +124,7 @@ export function FileUpload({
             </a>
             <button
               type="button"
-              onClick={() => { setLocalError(""); onChange?.(""); }}
+              onClick={requestRemove}
               disabled={disabled}
               style={{
                 fontSize:   "0.8rem",
@@ -127,6 +146,22 @@ export function FileUpload({
           {error || localError}
         </p>
       )}
+
+      <ConfirmDialog
+        isOpen={!!confirm}
+        title={confirm === "remove" ? "Remove file?" : "Change file?"}
+        message={
+          confirm === "remove"
+            ? "Are you sure you want to remove this file?"
+            : value
+              ? "Are you sure you want to change this file?"
+              : "Are you sure you want to upload this file?"
+        }
+        confirmText={confirm === "remove" ? "Yes, remove" : "Yes, continue"}
+        confirmVariant={confirm === "remove" ? "danger" : "primary"}
+        onConfirm={handleConfirm}
+        onCancel={() => setConfirm(null)}
+      />
     </div>
   );
 }

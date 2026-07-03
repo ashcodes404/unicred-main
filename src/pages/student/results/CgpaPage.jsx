@@ -63,8 +63,8 @@ export default function CgpaPage() {
               { label: 'Total Credits', value: latest?.totalCredits,                 color: 'var(--success)' },
             ].map(k => (
               <div key={k.label} style={{ flex: 1, minWidth: 140,
-                background: 'rgba(22,27,39,0.8)', backdropFilter: 'blur(16px)',
-                border: '1px solid rgba(255,255,255,0.07)', borderRadius: 'var(--radius-lg)',
+                background: 'rgba(255, 255, 255,0.8)', backdropFilter: 'blur(16px)',
+                border: '1px solid rgba(15,23,42,0.07)', borderRadius: 'var(--radius-lg)',
                 padding: '18px 22px' }}>
                 <p style={{ margin: '0 0 6px', fontSize: '0.72rem', color: 'var(--text-muted)',
                   textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</p>
@@ -82,7 +82,7 @@ export default function CgpaPage() {
             </h3>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={chartData} margin={{ top: 4, right: 16, bottom: 4, left: -10 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,42,0.06)" />
                 <XAxis dataKey="sem" tickFormatter={v => `Sem ${v}`}
                   tick={{ fill: '#475569', fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 10]} ticks={[0,2,4,6,8,10]}

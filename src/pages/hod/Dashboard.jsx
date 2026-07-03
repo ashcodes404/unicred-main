@@ -23,13 +23,13 @@ const Icons = {
 function StatCard({ icon, label, value, sub, color, loading, to }) {
   const inner = (
     <div style={{
-      background: 'rgba(22,27,39,0.8)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
-      border: '1px solid rgba(255,255,255,0.07)', borderRadius: 'var(--radius-lg)', padding: '22px',
+      background: 'rgba(255, 255, 255,0.8)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+      border: '1px solid rgba(15,23,42,0.07)', borderRadius: 'var(--radius-lg)', padding: '22px',
       flex: 1, minWidth: 160, position: 'relative', overflow: 'hidden',
       transition: 'border-color 0.2s, transform 0.18s', cursor: to ? 'pointer' : 'default',
     }}
       onMouseEnter={e => { if (to) { e.currentTarget.style.borderColor = color; e.currentTarget.style.transform = 'translateY(-2px)' }}}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; e.currentTarget.style.transform = 'translateY(0)' }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(15,23,42,0.07)'; e.currentTarget.style.transform = 'translateY(0)' }}
     >
       <div style={{ position: 'absolute', top: -24, right: -24, width: 80, height: 80, borderRadius: '50%', background: `${color}12`, pointerEvents: 'none' }} />
       <div style={{ width: 40, height: 40, borderRadius: 10, marginBottom: 14, background: `${color}18`, border: `1px solid ${color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', color }}>{icon}</div>

@@ -166,10 +166,10 @@ export function NotificationBell() {
             zIndex:     200,
             // Override GlassCard default so the panel is slightly more opaque
             // than the sidebar (easier to read notification text)
-            background:        'rgba(22, 27, 39, 0.96)',
+            background:        'rgba(255, 255, 255, 0.96)',
             backdropFilter:    'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
-            boxShadow:         '0 24px 64px rgba(0,0,0,0.6)',
+            boxShadow:         '0 24px 64px rgba(15,23,42,0.18)',
             overflow:          'hidden',
           }}
         >
@@ -179,7 +179,7 @@ export function NotificationBell() {
             alignItems:    'center',
             justifyContent:'space-between',
             padding:       '14px 16px',
-            borderBottom:  '1px solid rgba(255,255,255,0.07)',
+            borderBottom:  '1px solid rgba(15,23,42,0.07)',
           }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
               Notifications
@@ -252,10 +252,10 @@ export function NotificationBell() {
                     // Unread rows get a subtle indigo tint; read rows are plain
                     background: n.isRead ? 'transparent' : 'rgba(99,102,241,0.06)',
                     borderBottom: idx < notifications.length - 1
-                      ? '1px solid rgba(255,255,255,0.05)' : 'none',
+                      ? '1px solid rgba(15,23,42,0.05)' : 'none',
                     transition: 'background 0.15s',
                   }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.04)'}
+                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(15,23,42,0.04)'}
                   onMouseLeave={e => {
                     e.currentTarget.style.background = n.isRead
                       ? 'transparent' : 'rgba(99,102,241,0.06)'

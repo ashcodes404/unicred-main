@@ -66,32 +66,33 @@ export default function SyllabusPage() {
                   )}
                 </div>
 
-                {/* Existing files — view / replace / remove */}
-                {subjectFiles.length > 0 && (
+                {/* One syllabus attachment per subject:
+                    - if it exists → view / replace (edit) / remove (delete)
+                    - if not       → a single "Add attachment" box */}
+                {subjectFiles.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {subjectFiles.map((file, i) => (
                       <FileUpload
                         key={file.id}
-                        label={file.title || `Syllabus file ${i + 1}`}
+                        label={file.title || (subjectFiles.length > 1 ? `Attachment ${i + 1}` : 'Attachment')}
                         value={file.fileUrl}
                         onChange={(url) => {
                           if (url) {
                             updateMutation.mutate({ id: file.id, fileUrl: url })
-                          } else if (window.confirm('Delete this syllabus file?')) {
+                          } else if (window.confirm('Delete this syllabus attachment?')) {
                             deleteMutation.mutate(file.id)
                           }
                         }}
                       />
                     ))}
                   </div>
+                ) : (
+                  <FileUpload
+                    label="Add attachment"
+                    value=""
+                    onChange={(url) => { if (url) createMutation.mutate({ subjectId: subject.id, fileUrl: url }) }}
+                  />
                 )}
-
-                {/* Add a new file to this subject */}
-                <FileUpload
-                  label={subjectFiles.length ? 'Add another file' : 'Add a syllabus file'}
-                  value=""
-                  onChange={(url) => { if (url) createMutation.mutate({ subjectId: subject.id, fileUrl: url }) }}
-                />
               </FlatCard>
             )
           })}

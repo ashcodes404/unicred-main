@@ -11,51 +11,63 @@
 
 /* ── Design tokens ─────────────────────────────────────────── */
 :root {
-  /* Backgrounds — dark-first, layered depth */
-  --bg-base:     #0f1117; /* Page background */
-  --bg-surface:  #161b27; /* Cards, panels */
-  --bg-elevated: #1e2535; /* Dropdowns, popovers, hover states */
-  --bg-input:    #1a2032; /* Form inputs */
+  /* Backgrounds — light, airy, layered depth */
+  --bg-base:     #e7ebf3; /* Page background — soft cool grey so white cards pop */
+  --bg-surface:  #ffffff; /* Cards, panels */
+  --bg-elevated: #eef1f8; /* Dropdowns, popovers, hover states */
+  --bg-input:    #f7f9fc; /* Form inputs */
 
   /* Glassmorphism — applied only to floating/overlay surfaces */
-  --glass-bg:      rgba(30, 37, 53, 0.55);
-  --glass-border:  rgba(255, 255, 255, 0.08);
+  --glass-bg:      rgba(255, 255, 255, 0.72);
+  --glass-border:  rgba(15, 23, 42, 0.08);
   --glass-blur:    blur(20px);
-  --glass-shadow:  0 8px 32px rgba(0, 0, 0, 0.4);
+  --glass-shadow:  0 10px 30px rgba(15, 23, 42, 0.08);
 
   /* Brand accents */
   --accent:         #6366f1; /* Indigo — primary CTA */
-  --accent-hover:   #5558e8;
-  --accent-light:   rgba(99, 102, 241, 0.15);
-  --accent-border:  rgba(99, 102, 241, 0.35);
+  --accent-hover:   #4f46e5;
+  --accent-light:   rgba(99, 102, 241, 0.10);
+  --accent-border:  rgba(99, 102, 241, 0.28);
 
-  --accent-sky:         #38bdf8; /* Sky blue — info / links */
-  --accent-sky-light:   rgba(56, 189, 248, 0.12);
+  --accent-sky:         #0284c7; /* Sky blue — info / links (deepened for readable text) */
+  --accent-sky-light:   rgba(14, 165, 233, 0.10);
 
-  /* Semantic colours */
-  --success:       #34d399;
-  --success-light: rgba(52, 211, 153, 0.12);
-  --warning:       #fbbf24;
-  --warning-light: rgba(251, 191, 36, 0.12);
-  --danger:        #f87171;
-  --danger-light:  rgba(248, 113, 113, 0.12);
+  /* Semantic colours (readable on light surfaces) */
+  --success:       #059669;
+  --success-light: rgba(16, 185, 129, 0.12);
+  --warning:       #d97706;
+  --warning-light: rgba(245, 158, 11, 0.14);
+  --danger:        #dc2626;
+  --danger-light:  rgba(220, 38, 38, 0.10);
 
   /* Text */
-  --text-primary:   #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted:     #475569;
-  --text-accent:    #818cf8;
+  --text-primary:   #0f172a; /* Slate 900 */
+  --text-secondary: #475569; /* Slate 600 */
+  --text-muted:     #94a3b8; /* Slate 400 */
+  --text-accent:    #4f46e5; /* Indigo 600 — links */
 
   /* Borders */
-  --border-subtle:  rgba(255, 255, 255, 0.05);
-  --border-default: rgba(255, 255, 255, 0.09);
-  --border-strong:  rgba(255, 255, 255, 0.16);
+  --border-subtle:  rgba(15, 23, 42, 0.07);
+  --border-default: rgba(15, 23, 42, 0.11);
+  --border-strong:  rgba(15, 23, 42, 0.18);
 
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
+
+  /* Elevation — soft, layered shadows for depth */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10), 0 4px 8px rgba(15, 23, 42, 0.04);
+  --shadow-accent: 0 8px 24px rgba(99, 102, 241, 0.18);
+
+  /* Ambient app background — subtle indigo/sky mesh over the base */
+  --bg-mesh:
+    radial-gradient(1200px 600px at 100% -10%, rgba(99, 102, 241, 0.07), transparent 60%),
+    radial-gradient(1000px 520px at -10% 110%, rgba(14, 165, 233, 0.06), transparent 55%),
+    var(--bg-base);
 
   /* Typography */
   --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
@@ -94,13 +106,13 @@ body {
   box-shadow:    var(--glass-shadow);
 }
 
-/* Auth page card — stronger blur, slightly lighter bg */
+/* Auth page card — stronger blur on a bright, frosted surface */
 .glass-auth {
-  background:    rgba(22, 27, 39, 0.75);
+  background:    rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border:        1px solid rgba(255, 255, 255, 0.10);
-  box-shadow:    0 20px 60px rgba(0, 0, 0, 0.5);
+  border:        1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:    0 24px 60px rgba(15, 23, 42, 0.12);
 }
 
 /* Flat card — no blur, used for forms / tables / detail pages */
@@ -108,6 +120,17 @@ body {
   background: var(--bg-surface);
   border:     1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Interactive lift — add to any card/tile that is clickable */
+.card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.card-hover:hover {
+  transform:   translateY(-2px);
+  box-shadow:  var(--shadow-lg);
+  border-color: var(--border-default);
 }
 
 /* ── Input base style ───────────────────────────────────────── */
@@ -143,7 +166,7 @@ body {
 
 /* ── Button base ────────────────────────────────────────────── */
 .btn-primary {
-  background:    var(--accent);
+  background:    linear-gradient(135deg, var(--accent) 0%, #7c7ef5 100%);
   color:         #fff;
   border:        none;
   border-radius: var(--radius-sm);
@@ -151,14 +174,15 @@ body {
   font-size:     0.875rem;
   padding:       0.7rem 1.25rem;
   cursor:        pointer;
-  transition:    background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-  box-shadow:    0 0 20px rgba(99, 102, 241, 0.25);
+  transition:    filter 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  box-shadow:    0 4px 16px rgba(99, 102, 241, 0.28);
   width:         100%;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background:  var(--accent-hover);
-  box-shadow:  0 0 28px rgba(99, 102, 241, 0.4);
+  filter:      brightness(1.05);
+  box-shadow:  0 6px 22px rgba(99, 102, 241, 0.42);
+  transform:   translateY(-1px);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -185,8 +209,8 @@ body {
   content:  '';
   position: absolute;
   border-radius: 50%;
-  filter:   blur(80px);
-  opacity:  0.25;
+  filter:   blur(90px);
+  opacity:  0.18;
   pointer-events: none;
 }
 
@@ -206,6 +230,22 @@ body {
   background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
   bottom:    -80px;
   right:     -80px;
+}
+
+/* ── Responsive helpers ─────────────────────────────────────── */
+/* Never let media overflow its container on small screens. */
+img, svg, video, canvas { max-width: 100%; }
+
+/* On phones, let wide data tables scroll horizontally instead of
+   overflowing the page. Applies app-wide without per-table wrappers. */
+@media (max-width: 640px) {
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
 }
 
 /* ── Scrollbar ──────────────────────────────────────────────── */

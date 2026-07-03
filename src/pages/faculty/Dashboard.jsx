@@ -22,9 +22,9 @@ const Icons = {
 function StatCard({ icon, label, value, color, loading }) {
   return (
     <div style={{
-      background: 'rgba(22,27,39,0.8)', backdropFilter: 'blur(16px)',
+      background: 'rgba(255, 255, 255,0.8)', backdropFilter: 'blur(16px)',
       WebkitBackdropFilter: 'blur(16px)',
-      border: '1px solid rgba(255,255,255,0.07)',
+      border: '1px solid rgba(15,23,42,0.07)',
       borderRadius: 'var(--radius-lg)', padding: '22px',
       flex: 1, minWidth: 160, position: 'relative', overflow: 'hidden',
     }}>

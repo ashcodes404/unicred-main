@@ -33,11 +33,11 @@ export function GlassCard({
     <div
       className={className}
       style={{
-        background:        'rgba(22, 27, 39, 0.75)',
+        background:        'rgba(255, 255, 255, 0.82)',
         backdropFilter:    'blur(24px)',
         WebkitBackdropFilter: 'blur(24px)',
-        border:            '1px solid rgba(255,255,255,0.1)',
-        boxShadow:         '0 20px 60px rgba(0,0,0,0.5)',
+        border:            '1px solid rgba(15, 23, 42, 0.08)',
+        boxShadow:         '0 20px 50px rgba(15, 23, 42, 0.12)',
         borderRadius,
         padding,
         ...style,

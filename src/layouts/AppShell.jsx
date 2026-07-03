@@ -14,7 +14,7 @@
 // Nav items come from roleConfig.js so each role sees their own menu.
 // ─────────────────────────────────────────────────────────────
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 
 import { getRoleConfig }      from '@/config/roleConfig'
@@ -24,6 +24,7 @@ import { useAuth }            from '@/hooks/useAuth'
 import { getInitials }        from '@/utils/formatters'
 import { Spinner }            from '@/components/ui/Loader'
 import { NotificationBell }   from '@/components/layout/NotificationBell'
+import { useRoleSync }        from '@/hooks/useRoleSync'
 
 // ── Icon map for nav items ────────────────────────────────────
 // Using simple SVG inline icons keyed by icon name from roleConfig
@@ -47,8 +48,44 @@ function NavIcon({ name }) {
     Shield:          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
     Calendar:        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
     TrendingUp:      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
+    FileText:        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
   }
   return icons[name] || null
+}
+
+// ── Responsive helper: true when the viewport is phone/tablet width ──
+function useIsMobile(breakpoint = 900) {
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < breakpoint : false
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint - 1}px)`)
+    const handler = (e) => setIsMobile(e.matches)
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [breakpoint])
+  return isMobile
+}
+
+// ── Hamburger / close icon button (mobile topbar) ──
+function IconButton({ onClick, label, children }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        width: 38, height: 38, borderRadius: 'var(--radius-sm)',
+        background: 'transparent', border: '1px solid transparent',
+        color: 'var(--text-secondary)', cursor: 'pointer',
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-elevated)' }}
+      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
+    >
+      {children}
+    </button>
+  )
 }
 
 /**
@@ -61,34 +98,57 @@ export function AppShell({ children }) {
   const { logout, loading: logoutLoading } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const navigate          = useNavigate()
+  const isMobile          = useIsMobile()
+
+  // Keep the in-token role in sync with the DB — if an admin changed this
+  // user's role, silently refresh so their UI updates without a re-login.
+  useRoleSync()
 
   // Get nav items for this user's role
   const roleConf = getRoleConfig(user?.role)
 
+  // Close the mobile drawer after any navigation.
+  const closeOnMobileNav = () => { if (isMobile) setSidebarOpen(false) }
+
   return (
     <div
       style={{
-        display:          'grid',
-        gridTemplateColumns: '240px 1fr',
-        minHeight:         '100vh',
-        background:       'var(--bg-base)',
+        // Grid only on desktop; on mobile the sidebar is a fixed overlay
+        // drawer so the main content spans the full width.
+        ...(isMobile
+          ? {}
+          : { display: 'grid', gridTemplateColumns: '240px 1fr' }),
+        minHeight:   '100vh',
+        background:  'var(--bg-mesh)',
       }}
     >
-      {/* ── Glass Sidebar ─────────────────────────────────── */}
+      {/* ── Sidebar (sticky on desktop, slide-in drawer on mobile) ── */}
       <aside
         style={{
-          position:       'sticky',
-          top:             0,
-          height:         '100vh',
           display:        'flex',
           flexDirection:  'column',
-          background:     'rgba(22, 27, 39, 0.75)',
+          background:     isMobile ? 'var(--bg-surface)' : 'rgba(255, 255, 255, 0.75)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          borderRight:    '1px solid rgba(255,255,255,0.07)',
+          borderRight:    '1px solid rgba(15,23,42,0.07)',
           padding:        '0',
-          zIndex:          100,
           overflowY:      'auto',
+          ...(isMobile
+            ? {
+                position:   'fixed',
+                top: 0, left: 0, bottom: 0,
+                width:      264,
+                zIndex:     200,
+                transform:  sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
+                transition: 'transform 0.25s ease',
+                boxShadow:  sidebarOpen ? '0 0 40px rgba(15,23,42,0.18)' : 'none',
+              }
+            : {
+                position: 'sticky',
+                top:       0,
+                height:   '100vh',
+                zIndex:    100,
+              }),
         }}
       >
         {/* Logo */}
@@ -98,24 +158,42 @@ export function AppShell({ children }) {
             display:       'flex',
             alignItems:    'center',
             gap:            10,
-            borderBottom:  '1px solid rgba(255,255,255,0.06)',
+            borderBottom:  '1px solid rgba(15,23,42,0.06)',
           }}
         >
-          <img
-            src="/unicred-logo.png"
-            alt={APP_NAME}
+          <div
             style={{
-              width:  36,
-              height: 36,
-              filter: 'drop-shadow(0 0 8px rgba(99,102,241,0.4)) brightness(1.15)',
+              width:          40,
+              height:         40,
+              borderRadius:   'var(--radius-md)',
+              display:        'flex',
+              alignItems:     'center',
+              justifyContent: 'center',
+              background:     'linear-gradient(135deg, rgba(99,102,241,0.14), rgba(14,165,233,0.12))',
+              border:         '1px solid rgba(99,102,241,0.18)',
+              flexShrink:      0,
             }}
-          />
+          >
+            <img
+              src="/unicred-logo.png"
+              alt={APP_NAME}
+              style={{
+                width:  26,
+                height: 26,
+                filter: 'drop-shadow(0 0 6px rgba(99,102,241,0.35)) brightness(1.1)',
+              }}
+            />
+          </div>
           <span
             style={{
-              fontSize:   '1rem',
-              fontWeight:  700,
-              fontFamily: 'var(--font-display)',
-              color:      'var(--text-primary)',
+              fontSize:      '1.05rem',
+              fontWeight:     700,
+              fontFamily:    'var(--font-display)',
+              letterSpacing: '-0.01em',
+              background:     'linear-gradient(135deg, var(--text-primary), var(--accent))',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor:  'transparent',
+              backgroundClip: 'text',
             }}
           >
             {APP_NAME}
@@ -143,21 +221,26 @@ export function AppShell({ children }) {
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={closeOnMobileNav}
               end={item.path.split('/').length === 2} // exact match for root dashboard
               style={({ isActive }) => ({
+                position:      'relative',
                 display:       'flex',
                 alignItems:    'center',
-                gap:            10,
+                gap:            11,
                 padding:       '9px 12px',
-                borderRadius:  'var(--radius-sm)',
-                marginBottom:   2,
+                borderRadius:  'var(--radius-md)',
+                marginBottom:   3,
                 textDecoration: 'none',
                 fontSize:      '0.85rem',
-                fontWeight:     isActive ? 600 : 400,
+                fontWeight:     isActive ? 600 : 450,
                 color:          isActive ? 'var(--text-accent)' : 'var(--text-secondary)',
-                background:     isActive ? 'var(--accent-light)' : 'transparent',
+                background:     isActive
+                  ? 'linear-gradient(90deg, rgba(99,102,241,0.14), rgba(99,102,241,0.05))'
+                  : 'transparent',
                 border:         isActive ? '1px solid var(--accent-border)' : '1px solid transparent',
-                transition:    'background 0.15s, color 0.15s',
+                boxShadow:      isActive ? '0 2px 10px rgba(99,102,241,0.12)' : 'none',
+                transition:    'background 0.15s, color 0.15s, box-shadow 0.15s',
               })}
               onMouseEnter={(e) => {
                 const a = e.currentTarget
@@ -174,10 +257,29 @@ export function AppShell({ children }) {
                 }
               }}
             >
-              <span style={{ color: 'inherit', display: 'flex', alignItems: 'center', opacity: 0.85 }}>
-                <NavIcon name={item.icon} />
-              </span>
-              {item.label}
+              {({ isActive }) => (
+                <>
+                  {/* Left accent indicator — only on the active item */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position:     'absolute',
+                      left:         -1,
+                      top:          '50%',
+                      transform:    'translateY(-50%)',
+                      width:        3,
+                      height:       isActive ? 18 : 0,
+                      borderRadius: '0 3px 3px 0',
+                      background:   'var(--accent)',
+                      transition:   'height 0.18s ease',
+                    }}
+                  />
+                  <span style={{ color: 'inherit', display: 'flex', alignItems: 'center', opacity: isActive ? 1 : 0.8 }}>
+                    <NavIcon name={item.icon} />
+                  </span>
+                  {item.label}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -186,7 +288,7 @@ export function AppShell({ children }) {
         <div
           style={{
             padding:    '16px',
-            borderTop:  '1px solid rgba(255,255,255,0.06)',
+            borderTop:  '1px solid rgba(15,23,42,0.06)',
             display:    'flex',
             flexDirection: 'column',
             gap:          10,
@@ -195,7 +297,7 @@ export function AppShell({ children }) {
           {/* My Profile — clickable card showing the user's identity.
               Navigates to the shared /profile page. */}
           <button
-            onClick={() => navigate('/profile')}
+            onClick={() => { navigate('/profile'); closeOnMobileNav() }}
             title="My Profile"
             style={{
               display:      'flex',
@@ -224,7 +326,7 @@ export function AppShell({ children }) {
                 width:          36,
                 height:         36,
                 borderRadius:   '50%',
-                background:     'var(--accent-light)',
+                background:     'linear-gradient(135deg, rgba(99,102,241,0.18), rgba(14,165,233,0.16))',
                 border:         '1px solid var(--accent-border)',
                 display:        'flex',
                 alignItems:     'center',
@@ -289,35 +391,53 @@ export function AppShell({ children }) {
         </div>
       </aside>
 
+      {/* Mobile drawer backdrop — tap to close */}
+      {isMobile && sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.40)', zIndex: 150 }}
+        />
+      )}
+
       {/* ── Main content area ──────────────────────────────── */}
       <main
         style={{
           display:       'flex',
           flexDirection: 'column',
           minHeight:     '100vh',
+          minWidth:       0, // allow inner content (tables) to shrink/scroll
           overflowX:     'hidden',
         }}
       >
-        {/* Topbar — sticky, right-aligned, houses the notification bell */}
+        {/* Topbar — sticky; hamburger (mobile) on the left, bell on the right */}
         <div style={{
           height:               '60px',
           display:              'flex',
           alignItems:           'center',
-          justifyContent:       'flex-end',
-          padding:              '0 36px',
-          borderBottom:         '1px solid rgba(255,255,255,0.07)',
-          background:           'rgba(22, 27, 39, 0.6)',
+          justifyContent:       'space-between',
+          gap:                   12,
+          padding:              isMobile ? '0 16px' : '0 36px',
+          borderBottom:         '1px solid rgba(15,23,42,0.07)',
+          background:           'rgba(255, 255, 255, 0.6)',
           backdropFilter:       'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
           position:             'sticky',
           top:                   0,
           zIndex:                50,
         }}>
+          {isMobile ? (
+            <IconButton onClick={() => setSidebarOpen(true)} label="Open menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+            </IconButton>
+          ) : <div />}
           <NotificationBell />
         </div>
 
         {/* Page content */}
-        <div style={{ flex: 1, padding: '40px 36px' }}>
+        <div style={{ flex: 1, padding: isMobile ? '20px 16px' : '40px 36px', minWidth: 0 }}>
           {children}
         </div>
       </main>
