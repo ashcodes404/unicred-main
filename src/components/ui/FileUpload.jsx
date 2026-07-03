@@ -27,6 +27,7 @@ export function FileUpload({
   error,                 // validation error from the parent form
   accept = "image/png,image/jpeg,image/webp,application/pdf",
   disabled,
+  buttonLabel,           // overrides the default "Upload file"/"Replace file" text
   style = {},
 }) {
   const inputRef = useRef(null);
@@ -108,7 +109,7 @@ export function FileUpload({
             opacity:       disabled || uploading ? 0.6 : 1,
           }}
         >
-          {uploading ? "Uploading…" : value ? "Replace file" : "Upload file"}
+          {uploading ? "Uploading…" : buttonLabel ? buttonLabel : value ? "Replace file" : "Upload file"}
         </button>
 
         {/* Once uploaded, show a link to the hosted file + a way to clear it */}

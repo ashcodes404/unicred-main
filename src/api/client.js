@@ -35,26 +35,41 @@ const apiClient = axios.create({
   withCredentials: true,
 })
 
-// ── Refresh-queue state ──────────────────────────────────────
-// isRefreshing: prevents concurrent refresh calls
-// failedQueue:  holds { resolve, reject } for requests waiting on refresh
-let isRefreshing = false
-let failedQueue  = []
+// ── Shared refresh (dedupe) ──────────────────────────────────
+// A single in-flight refresh promise, shared by BOTH the response interceptor
+// and ProtectedRoute's on-load refresh. Refresh tokens rotate on every use and
+// the backend has reuse detection, so two concurrent refreshes with the same
+// token would revoke the whole session. Deduping to ONE call at a time prevents
+// that — and also absorbs React StrictMode's double effect invocation in dev.
+let refreshPromise = null
 
 /**
- * processQueue — resolves or rejects all queued requests after a refresh attempt.
- * @param {Error|null} error - If null, refresh succeeded; otherwise failed.
- * @param {string|null} token - New access token on success.
+ * performTokenRefresh — refreshes the access token, at most once at a time.
+ * Concurrent callers share the same in-flight promise, so only one network
+ * request (and one token rotation) ever happens.
+ * @returns {Promise<string>} the new access token
  */
-function processQueue(error, token = null) {
-  failedQueue.forEach(({ resolve, reject }) => {
-    if (error) {
-      reject(error)
-    } else {
-      resolve(token)
-    }
+export function performTokenRefresh() {
+  if (refreshPromise) return refreshPromise
+
+  refreshPromise = (async () => {
+    const storedRefreshToken = useAuthStore.getState().refreshToken
+    const res = await apiClient.post(
+      AUTH_ENDPOINTS.REFRESH_TOKEN,
+      storedRefreshToken ? { refreshToken: storedRefreshToken } : {},
+      { withCredentials: true }
+    )
+    // Handle both flat and nested response shapes
+    const tokenData = res.data?.data ?? res.data
+    useAuthStore.getState().setTokens(tokenData.accessToken, tokenData.refreshToken)
+    apiClient.defaults.headers.common.Authorization = `Bearer ${tokenData.accessToken}`
+    return tokenData.accessToken
+  })().finally(() => {
+    // Clear so the next time a refresh is genuinely needed, a fresh call runs.
+    refreshPromise = null
   })
-  failedQueue = []
+
+  return refreshPromise
 }
 
 // ── Auth endpoint check ──────────────────────────────────────
@@ -107,57 +122,19 @@ apiClient.interceptors.response.use(
       !originalRequest._retry &&
       !isAuthEndpoint(originalRequest.url)
     ) {
-      if (isRefreshing) {
-        // Another refresh is already in flight — queue this request
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        }).then((token) => {
-          // Retry with the new token once refresh completes
-          originalRequest.headers.Authorization = `Bearer ${token}`
-          return apiClient(originalRequest)
-        })
-      }
-
       // Mark this request so it doesn't loop
       originalRequest._retry = true
-      isRefreshing = true
 
       try {
-        // Read the stored refresh token from the auth store.
-        // This was saved during login. Without it in the body the backend
-        // returns 401 and the user gets logged out after 15 minutes.
-        const storedRefreshToken = useAuthStore.getState().refreshToken
-
-        // REQUEST : POST /api/auth/refresh
-        //   Body  : { refreshToken } — backend reads this from body
-        //   Cookie: also sent automatically if backend set an HttpOnly cookie
-        // RESPONSE shape: { accessToken, refreshToken }
-        //   OR nested:    { success: true, data: { accessToken, refreshToken } }
-        const refreshRes = await axios.post(
-          AUTH_ENDPOINTS.REFRESH_TOKEN,
-          storedRefreshToken ? { refreshToken: storedRefreshToken } : {},
-          { withCredentials: true }
-        )
-
-        // Handle both flat and nested response shapes
-        const tokenData = refreshRes.data?.data ?? refreshRes.data
-        const newAccessToken  = tokenData.accessToken
-        const newRefreshToken = tokenData.refreshToken
-
-        // Store both tokens — refresh token rotates on each use
-        useAuthStore.getState().setTokens(newAccessToken, newRefreshToken)
-
-        // Update default header so all future requests use the new token
-        apiClient.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`
-
-        processQueue(null, newAccessToken)
+        // Shared, deduped refresh — one network call (and one token rotation)
+        // even if many requests 401 at once, or ProtectedRoute is refreshing
+        // on load at the same time.
+        const newAccessToken = await performTokenRefresh()
 
         // Retry the original failed request with the new access token
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
         return apiClient(originalRequest)
       } catch (refreshError) {
-        processQueue(refreshError, null)
-
         // Only force-logout if the access token is ACTUALLY expired.
         // If the token is still valid, this 401 was caused by a role/permission
         // issue on a specific endpoint — not a session expiry.
@@ -169,8 +146,6 @@ apiClient.interceptors.response.use(
         }
 
         return Promise.reject(refreshError)
-      } finally {
-        isRefreshing = false
       }
     }
 

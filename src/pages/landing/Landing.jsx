@@ -27,6 +27,26 @@ const CSS = `
   .fc:hover{transform:translateY(-5px);border-color:rgba(99,102,241,.35)!important;box-shadow:0 16px 40px rgba(15,23,42,.12)!important}
   .nl{text-decoration:none;color:rgba(71,85,105,.9);font-size:.875rem;font-weight:500;transition:color .15s}
   .nl:hover{color:#0f172a}
+
+  /* ── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 900px){
+    .hero-wrap{grid-template-columns:1fr!important;gap:40px!important;padding-top:52px!important;padding-bottom:52px!important}
+    .mock-right{justify-content:center!important}
+    .features-grid{grid-template-columns:repeat(2,1fr)!important}
+    .features-grid>*{grid-column:auto!important}
+    .roles-card{padding:32px 24px!important}
+  }
+  @media (max-width: 768px){
+    .nav-links{display:none!important}
+    .hero-chip{display:none!important}
+    .cta-card{padding:48px 24px!important}
+  }
+  @media (max-width: 560px){
+    .features-grid{grid-template-columns:1fr!important}
+    .hero-wrap{gap:32px!important}
+    .roles-card{padding:24px 18px!important}
+    .nav-cta-full{padding:7px 14px!important}
+  }
 `
 
 function useCSS() {
@@ -62,8 +82,8 @@ const GT = {
 }
 
 // ─── Shared layout ──────────────────────────────────────────
-function Wrap({ children, style = {} }) {
-  return <div style={{ maxWidth: 1140, margin: '0 auto', padding: '0 24px', ...style }}>{children}</div>
+function Wrap({ children, style = {}, className }) {
+  return <div className={className} style={{ maxWidth: 1140, margin: '0 auto', padding: '0 24px', ...style }}>{children}</div>
 }
 
 function SectionTag({ children }) {
@@ -210,7 +230,7 @@ function Nav() {
         </Link>
 
         {/* Links */}
-        <div style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
+        <div className="nav-links" style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
           {[['#features','Features'],['#workflow','Workflow'],['#roles','Roles']].map(([h, l]) => (
             <a key={h} href={h} className="nl">{l}</a>
           ))}
@@ -220,7 +240,7 @@ function Nav() {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <Link
             to={ROUTES.LOGIN}
-            style={{ padding: '7px 16px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600, color: '#475569', textDecoration: 'none', transition: 'color .15s' }}
+            style={{ padding: '7px 16px', borderRadius: 8, fontSize: '.85rem', fontWeight: 600, color: '#475569', textDecoration: 'none', whiteSpace: 'nowrap', transition: 'color .15s' }}
             onMouseEnter={e => e.currentTarget.style.color = '#0f172a'}
             onMouseLeave={e => e.currentTarget.style.color = '#475569'}
           >
@@ -228,9 +248,10 @@ function Nav() {
           </Link>
           <Link
             to={ROUTES.REGISTER}
+            className="nav-cta-full"
             style={{
               padding: '7px 18px', borderRadius: 8, fontSize: '.85rem', fontWeight: 700,
-              background: '#6366f1', color: '#fff', textDecoration: 'none',
+              background: '#6366f1', color: '#fff', textDecoration: 'none', whiteSpace: 'nowrap',
               boxShadow: '0 0 16px rgba(99,102,241,.3)',
               transition: 'box-shadow .2s, transform .15s',
             }}
@@ -256,7 +277,7 @@ function Hero() {
       {/* Soft sky glow bottom-right */}
       <div aria-hidden style={{ position: 'absolute', bottom: -80, right: -60, width: 360, height: 360, borderRadius: '50%', background: 'radial-gradient(circle,rgba(56,189,248,.1) 0%,transparent 65%)', filter: 'blur(48px)', pointerEvents: 'none' }} />
 
-      <Wrap style={{ padding: '72px 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 56, alignItems: 'center', width: '100%' }}>
+      <Wrap className="hero-wrap" style={{ padding: '72px 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 56, alignItems: 'center', width: '100%' }}>
         {/* Left */}
         <div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(99,102,241,.1)', border: '1px solid rgba(99,102,241,.28)', borderRadius: 99, padding: '5px 14px 5px 8px', marginBottom: 28 }}>
@@ -328,12 +349,12 @@ function Hero() {
         </div>
 
         {/* Right — mock dashboard */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', position: 'relative' }}>
+        <div className="mock-right" style={{ display: 'flex', justifyContent: 'flex-end', position: 'relative' }}>
           <div style={{ animation: 'float 6s ease-in-out infinite', width: '100%' }}>
             <MockDash />
           </div>
           {/* Floating notification */}
-          <div style={{
+          <div className="hero-chip" style={{
             position: 'absolute', bottom: 24, left: -16,
             background: 'rgba(255,255,255,.92)',
             border: '1px solid rgba(52,211,153,.3)',
@@ -350,7 +371,7 @@ function Hero() {
             </div>
           </div>
           {/* Second chip */}
-          <div style={{
+          <div className="hero-chip" style={{
             position: 'absolute', top: 0, right: -12,
             background: 'rgba(255,255,255,.92)',
             border: '1px solid rgba(99,102,241,.3)',
@@ -403,7 +424,7 @@ function FeaturesSection() {
                              → 1 empty col on each side, 2 cards perfectly centred
                              matching the same width as the row above
         */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 18 }}>
+        <div className="features-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 18 }}>
           {FEATURES.map((f, i) => {
             // Determine grid-column placement
             // Cards 0,1,2 → auto (span 2 each fills the row)
@@ -569,7 +590,7 @@ function RolesSection() {
 
         {/* Role detail card */}
         <div
-          className="rv"
+          className="rv roles-card"
           style={{
             background: 'rgba(255,255,255,.7)',
             border: `1px solid ${role.color}28`,
@@ -651,7 +672,7 @@ function CTASection() {
     <section style={{ padding: '72px 0 96px' }}>
       <Wrap>
         <div
-          className="rv"
+          className="rv cta-card"
           style={{
             background: 'rgba(255,255,255,.8)',
             border: '1px solid rgba(99,102,241,.22)',

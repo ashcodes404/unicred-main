@@ -22,8 +22,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import useAuthStore from '@/store/auth.store'
 import { PageLoader } from '@/components/ui/Loader'
 import { ROUTES } from '@/config/constants'
-import apiClient from '@/api/client'
-import { AUTH_ENDPOINTS } from '@/config/constants'
+import { performTokenRefresh } from '@/api/client'
 
 /**
  * ProtectedRoute
@@ -31,7 +30,7 @@ import { AUTH_ENDPOINTS } from '@/config/constants'
  * @param {{ children: React.ReactNode }} props
  */
 export function ProtectedRoute({ children }) {
-  const { isAuthenticated, isInitialised, setTokens, clearAuth, setInitialised } = useAuthStore()
+  const { isAuthenticated, isInitialised, clearAuth, setInitialised } = useAuthStore()
   const location = useLocation()
 
   useEffect(() => {
@@ -51,24 +50,14 @@ export function ProtectedRoute({ children }) {
 
     /**
      * attemptSilentRefresh — only runs on a hard page reload when the
-     * access token has been lost from memory. Sends the stored refresh token
-     * in the request body (backend may also read from cookie).
+     * access token has been lost from memory. Uses the shared, deduped
+     * refresh so it coordinates with the axios interceptor (and StrictMode's
+     * double effect run) instead of racing them — a race would rotate the
+     * refresh token twice and trip the backend's reuse detection.
      */
     async function attemptSilentRefresh() {
       try {
-        // Get the stored refresh token (set during login)
-        const storedRefreshToken = useAuthStore.getState().refreshToken
-
-        // REQUEST : POST /api/auth/refresh
-        //   Body  : { refreshToken } — required by the backend
-        //   Cookie: refreshToken (HttpOnly) — also sent if server set one
-        const res = await apiClient.post(AUTH_ENDPOINTS.REFRESH_TOKEN, {
-          ...(storedRefreshToken ? { refreshToken: storedRefreshToken } : {}),
-        })
-
-        // Backend returns new tokens — handle both flat and nested shapes
-        const tokenData = res.data?.data ?? res.data
-        setTokens(tokenData.accessToken, tokenData.refreshToken)
+        await performTokenRefresh() // updates the store's tokens itself
       } catch {
         // Truly no valid session — user must log in
         clearAuth()
@@ -78,7 +67,7 @@ export function ProtectedRoute({ children }) {
     }
 
     attemptSilentRefresh()
-  }, [isInitialised, isAuthenticated, setTokens, clearAuth, setInitialised])
+  }, [isInitialised, isAuthenticated, clearAuth, setInitialised])
 
   // ── Not yet checked ──────────────────────────────────────
   if (!isInitialised) {

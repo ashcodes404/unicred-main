@@ -2,17 +2,19 @@
 // ─────────────────────────────────────────────────────────────
 // Component: StudentTimetablePage (default export) — route /student/timetable
 //
-// Shows the timetable PDF/image uploaded by the HOD for THIS student's
-// department (department-scoped by the backend). Read-only.
+// Shows the timetable PDFs/images the HOD uploaded for the STUDENT audience of
+// this student's department (department + audience scoped by the backend).
+// Read-only; multiple documents may be listed.
 // ─────────────────────────────────────────────────────────────
 
 import { PageHeader } from '@/components/ui/PageHeader'
 import { CardLoader } from '@/components/ui/Loader'
-import { TimetableDocumentView } from '@/components/timetable/TimetableDocumentView'
-import { useTimetableDocument } from '@/hooks/useTimetable'
+import { TimetableDocumentList } from '@/components/timetable/TimetableDocumentList'
+import { useTimetableDocuments } from '@/hooks/useTimetable'
 
 export default function StudentTimetablePage() {
-  const { data: doc, isLoading } = useTimetableDocument()
+  // Backend locks students to the 'student' audience regardless of the argument.
+  const { data: docs = [], isLoading } = useTimetableDocuments('student')
 
   return (
     <div>
@@ -20,7 +22,10 @@ export default function StudentTimetablePage() {
       {isLoading ? (
         <CardLoader lines={5} />
       ) : (
-        <TimetableDocumentView document={doc} />
+        <TimetableDocumentList
+          documents={docs}
+          emptyMessage="Your department's timetable hasn't been published yet."
+        />
       )}
     </div>
   )
