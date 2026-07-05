@@ -15,7 +15,10 @@ import { Button }               from '@/components/ui/Button'
 import { Input }                from '@/components/ui/Input'
 import { Modal }                from '@/components/ui/Modal'
 import { CardLoader }           from '@/components/ui/Loader'
-import { useGradingSystems, useCreateGradingSystem, useActivateGradingSystem } from '@/hooks/useGradingSystems'
+import {
+  useGradingSystems, useCreateGradingSystem, useActivateGradingSystem,
+  useGradingMethod, useUpdateGradingMethod,
+} from '@/hooks/useGradingSystems'
 
 // Blank rule template
 const BLANK_RULE = { grade: '', gradePoint: '', minMarksPercent: '', maxMarksPercent: '' }
@@ -153,6 +156,117 @@ function CreateSystemModal({ isOpen, onClose }) {
   )
 }
 
+// ── Grading method: warning + acknowledgement modal ────────────
+// Shown before switching between "absolute" and "relative" grading.
+// The confirm button stays disabled until the admin checks the
+// acknowledgement box — this mirrors a check the backend ALSO enforces
+// (see grading.service.js's updateGradingMethod), so even a direct API
+// call can't skip this warning, not just this UI.
+function GradingMethodConfirmModal({ isOpen, onClose, targetMethod }) {
+  const [acknowledged, setAcknowledged] = useState(false)
+  const { mutate: updateMethod, isPending } = useUpdateGradingMethod()
+
+  function handleClose() {
+    setAcknowledged(false)
+    onClose()
+  }
+
+  function handleConfirm() {
+    updateMethod(
+      { gradingMethod: targetMethod, acknowledged: true },
+      { onSuccess: handleClose }
+    )
+  }
+
+  const targetLabel = targetMethod === 'relative' ? 'Relative (curve)' : 'Absolute (fixed bands)'
+
+  return (
+    <Modal isOpen={isOpen} onClose={handleClose} title={`Switch to ${targetLabel} grading?`} maxWidth={460} closeOnBackdrop={!isPending}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'var(--warning-light)',
+          border: '1px solid rgba(217,119,6,0.28)', borderRadius: 'var(--radius-md)', padding: '14px 16px' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" strokeWidth="2.2"
+            strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}>
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontWeight: 700, color: 'var(--text-primary)' }}>This will not change any existing results.</p>
+            <p style={{ margin: '4px 0 0' }}>
+              Every mark and grade already submitted stays exactly as it is. This change only applies to marks
+              submitted <strong>from now on</strong> — the next time any faculty uploads or edits marks for a subject.
+            </p>
+            <p style={{ margin: '8px 0 0' }}>
+              {targetMethod === 'relative'
+                ? 'Relative grading assigns grades based on how each student\'s marks compare to their subject\'s class average and spread — not a fixed percentage cutoff.'
+                : 'Absolute grading assigns grades using this school\'s fixed marks-percentage bands, the same way it has worked until now.'}
+            </p>
+            <p style={{ margin: '8px 0 0' }}>Everyone in the school will be notified that this changed.</p>
+          </div>
+        </div>
+
+        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          <input
+            type="checkbox"
+            checked={acknowledged}
+            onChange={(e) => setAcknowledged(e.target.checked)}
+            style={{ marginTop: 3, flexShrink: 0, width: 16, height: 16 }}
+          />
+          I understand this change only affects future results, and I want to proceed.
+        </label>
+      </div>
+
+      <Modal.Footer>
+        <Button variant="ghost" onClick={handleClose} disabled={isPending}>Cancel</Button>
+        <Button variant="primary" onClick={handleConfirm} disabled={!acknowledged} loading={isPending} loadingText="Switching...">
+          Switch to {targetLabel}
+        </Button>
+      </Modal.Footer>
+    </Modal>
+  )
+}
+
+// ── Grading method card ────────────────────────────────────────
+// Shows the school's current method with a button to switch to the
+// other one — opens GradingMethodConfirmModal above rather than
+// switching immediately.
+function GradingMethodCard() {
+  const { data: method, isLoading } = useGradingMethod()
+  const [confirmOpen, setConfirmOpen] = useState(false)
+
+  const otherMethod = method === 'relative' ? 'absolute' : 'relative'
+  const otherLabel = otherMethod === 'relative' ? 'Relative (curve)' : 'Absolute (fixed bands)'
+
+  return (
+    <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)',
+      borderRadius: 'var(--radius-lg)', padding: '20px 24px', marginBottom: 20,
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+      <div>
+        <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>Grading Method</h3>
+        <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          {isLoading ? 'Loading…' : (
+            <>
+              Currently <strong style={{ color: 'var(--text-primary)' }}>
+                {method === 'relative' ? 'Relative (curve)' : 'Absolute (fixed bands)'}
+              </strong> — applies to future marks submissions only.
+            </>
+          )}
+        </p>
+      </div>
+      <Button variant="secondary" size="sm" disabled={isLoading} onClick={() => setConfirmOpen(true)}>
+        Switch to {otherLabel}
+      </Button>
+
+      <GradingMethodConfirmModal
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        targetMethod={otherMethod}
+      />
+    </div>
+  )
+}
+
 // ── Main page ─────────────────────────────────────────────────
 export default function GradingSystemPage() {
   const [createOpen, setCreateOpen] = useState(false)
@@ -165,6 +279,8 @@ export default function GradingSystemPage() {
         subtitle="Configure the grading scale used to compute grades and CGPA"
         action={<Button variant="primary" onClick={() => setCreateOpen(true)}>+ New System</Button>}
       />
+
+      <GradingMethodCard />
 
       {isLoading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

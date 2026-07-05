@@ -289,9 +289,6 @@ export default function AdminDashboard() {
             <ActionCard icon={Icons.users} title="View Faculty"
               desc="Browse all faculty members across departments"
               path="/admin/faculties" color="#38bdf8" />
-            <ActionCard icon={Icons.clock} title="Timetable Approvals"
-              desc="Review and approve timetables submitted by HODs"
-              path="/admin/timetables" color="#34d399" />
             <ActionCard icon={Icons.grading} title="Grading System"
               desc="Configure grade scale used for result computation"
               path="/admin/grading" color="#a78bfa" />

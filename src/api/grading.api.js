@@ -47,3 +47,30 @@ export async function activateGradingSystem(id) {
   const res = await apiClient.patch(`${BASE}/${id}/activate`)
   return res.data
 }
+
+/**
+ * GET /api/grading-systems/method
+ * The school's current grading method: "absolute" (fixed marks bands,
+ * the long-standing default) or "relative" (grading on a curve).
+ * RESPONSE: { data: { gradingMethod: 'absolute' | 'relative' } }
+ */
+export async function fetchGradingMethod() {
+  const res = await apiClient.get(`${BASE}/method`)
+  return res.data
+}
+
+/**
+ * PATCH /api/grading-systems/method
+ * Switches the school's grading method. Only affects marks submitted
+ * from now on — never touches already-computed results.
+ *
+ * `acknowledged: true` is REQUIRED — the backend rejects this call
+ * without it (it's the server-side half of the warning checkbox the
+ * confirmation modal requires before this can even be called).
+ *
+ * BODY: { gradingMethod: 'absolute' | 'relative', acknowledged: true }
+ */
+export async function updateGradingMethod(payload) {
+  const res = await apiClient.patch(`${BASE}/method`, payload)
+  return res.data
+}

@@ -26,10 +26,38 @@ const CSS = `
   .d1{animation-delay:.08s!important}.d2{animation-delay:.16s!important}
   .d3{animation-delay:.24s!important}.d4{animation-delay:.32s!important}
   .d5{animation-delay:.40s!important}.d6{animation-delay:.48s!important}
-  .fc{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;cursor:default}
-  .fc:hover{transform:translateY(-5px);border-color:rgba(99,102,241,.35)!important;box-shadow:0 16px 40px rgba(15,23,42,.12)!important}
+
+  /* .fc = "feature card" hover treatment, used on feature cards and
+     coupon cards. The ::before pseudo-element draws an animated gradient
+     ring just outside the card's own border, using a standard CSS trick:
+     a padded, absolutely-positioned box whose center is punched out with
+     a mask, leaving only a thin gradient "frame" visible. It's invisible
+     (opacity:0) until hover, so cards look completely normal at rest. */
+  .fc{position:relative;transition:transform .2s ease,box-shadow .2s ease;cursor:default}
+  .fc::before{
+    content:'';position:absolute;inset:-2px;border-radius:inherit;padding:2px;
+    background:linear-gradient(120deg,#6366f1,#38bdf8,#a78bfa,#6366f1);background-size:300% 300%;
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:0;transition:opacity .3s ease;pointer-events:none;z-index:1;
+  }
+  .fc:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(15,23,42,.12)!important}
+  .fc:hover::before{opacity:1;animation:gtext 3s ease infinite}
+  @media (prefers-reduced-motion: reduce){.fc:hover::before{animation:none}}
+
   .nl{text-decoration:none;color:rgba(71,85,105,.9);font-size:.875rem;font-weight:500;transition:color .15s}
   .nl:hover{color:#0f172a}
+
+  /* Hero entrance — plays once on page load (not scroll-triggered, since
+     the hero is above the fold and should animate in immediately). d1-d4
+     stagger each element half a beat after the previous one. */
+  @keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .hero-in{opacity:0;animation:heroIn .7s cubic-bezier(.16,1,.3,1) forwards}
+  .hero-in.d1{animation-delay:.05s}.hero-in.d2{animation-delay:.15s}
+  .hero-in.d3{animation-delay:.25s}.hero-in.d4{animation-delay:.35s}
+  @media (prefers-reduced-motion: reduce){
+    .rv,.hero-in{opacity:1!important;animation:none!important}
+  }
 
   /* ── Responsive ─────────────────────────────────────────── */
   @media (max-width: 900px){
@@ -210,14 +238,22 @@ function Nav() {
   }, [])
 
   return (
+    // Glassmorphism navbar: a semi-transparent, blurred background is
+    // ALWAYS on (not just after scrolling) — that's what makes it read as
+    // "glass" rather than a plain bar that happens to go solid. Once the
+    // visitor scrolls past 24px ("stuck"), the bar shrinks slightly
+    // (60px -> 54px) and the glass gets a touch more opaque + a visible
+    // shadow, so it still reads clearly over busy page content further
+    // down, while staying glassy at the very top over the hero.
     <nav style={{
       position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-      height: 60,
-      background: stuck ? 'rgba(255,255,255,.9)' : 'transparent',
-      borderBottom: stuck ? '1px solid rgba(15,23,42,.07)' : '1px solid transparent',
-      backdropFilter: stuck ? 'blur(18px)' : 'none',
-      WebkitBackdropFilter: stuck ? 'blur(18px)' : 'none',
-      transition: 'background .25s, border-color .25s',
+      height: stuck ? 54 : 60,
+      background: stuck ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.45)',
+      borderBottom: `1px solid rgba(15,23,42,${stuck ? '.09' : '.05'})`,
+      backdropFilter: 'blur(16px)',
+      WebkitBackdropFilter: 'blur(16px)',
+      boxShadow: stuck ? '0 8px 24px rgba(15,23,42,.06)' : 'none',
+      transition: 'background .3s ease, height .3s ease, box-shadow .3s ease, border-color .3s ease',
     }}>
       <Wrap style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
         {/* Logo */}
@@ -283,12 +319,12 @@ function Hero() {
       <Wrap className="hero-wrap" style={{ padding: '72px 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 56, alignItems: 'center', width: '100%' }}>
         {/* Left */}
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(99,102,241,.1)', border: '1px solid rgba(99,102,241,.28)', borderRadius: 99, padding: '5px 14px 5px 8px', marginBottom: 28 }}>
+          <div className="hero-in d1" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(99,102,241,.1)', border: '1px solid rgba(99,102,241,.28)', borderRadius: 99, padding: '5px 14px 5px 8px', marginBottom: 28 }}>
             <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'rgba(99,102,241,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, color: '#fff' }}>✦</div>
             <span style={{ fontSize: '.75rem', fontWeight: 600, color: '#6366f1', letterSpacing: '.04em' }}>Academic Management Platform</span>
           </div>
 
-          <h1 style={{
+          <h1 className="hero-in d2" style={{
             fontFamily: 'Outfit,sans-serif',
             fontWeight: 900,
             fontSize: 'clamp(2.2rem,4vw,3.4rem)',
@@ -302,11 +338,11 @@ function Hero() {
             <span style={GT}>should be managed</span>
           </h1>
 
-          <p style={{ fontSize: '1.05rem', color: '#475569', lineHeight: 1.75, marginBottom: 36, maxWidth: 440 }}>
+          <p className="hero-in d3" style={{ fontSize: '1.05rem', color: '#475569', lineHeight: 1.75, marginBottom: 36, maxWidth: 440 }}>
             Unicred gives students, faculty, HODs and admins a single unified platform — from result publishing to timetables, course management, and student portfolios.
           </p>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="hero-in d4" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <Link
               to={ROUTES.REGISTER}
               style={{
@@ -365,7 +401,7 @@ function Hero() {
         </div>
 
         {/* Right — mock dashboard */}
-        <div className="mock-right" style={{ display: 'flex', justifyContent: 'flex-end', position: 'relative' }}>
+        <div className="mock-right hero-in d3" style={{ display: 'flex', justifyContent: 'flex-end', position: 'relative' }}>
           <div style={{ animation: 'float 6s ease-in-out infinite', width: '100%' }}>
             <MockDash />
           </div>

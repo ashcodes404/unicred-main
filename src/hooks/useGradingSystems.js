@@ -6,6 +6,7 @@ import { parseApiError } from '@/utils/errorHandler'
 
 const KEYS = {
   all: () => ['grading-systems'],
+  method: () => ['grading-systems', 'method'],
 }
 
 export function useGradingSystems() {
@@ -52,6 +53,38 @@ export function useActivateGradingSystem() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEYS.all() })
       toastSuccess('Grading system activated.')
+    },
+    onError: (err) => toastError(parseApiError(err).message),
+  })
+}
+
+/**
+ * useGradingMethod — the school's current grading method
+ * ("absolute" | "relative"), shown on the Grading System page's toggle.
+ */
+export function useGradingMethod() {
+  return useQuery({
+    queryKey: KEYS.method(),
+    queryFn: async () => {
+      const res = await api.fetchGradingMethod()
+      return res.data?.gradingMethod ?? 'absolute'
+    },
+  })
+}
+
+/**
+ * useUpdateGradingMethod — switches the school's grading method.
+ * Expects `{ gradingMethod, acknowledged }` — see grading.api.js's
+ * updateGradingMethod for why `acknowledged: true` is required.
+ */
+export function useUpdateGradingMethod() {
+  const qc = useQueryClient()
+  const { toastSuccess, toastError } = useUiStore()
+  return useMutation({
+    mutationFn: (payload) => api.updateGradingMethod(payload),
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: KEYS.method() })
+      toastSuccess(res?.message ?? 'Grading method updated.')
     },
     onError: (err) => toastError(parseApiError(err).message),
   })
