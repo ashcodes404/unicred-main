@@ -35,13 +35,14 @@ function RejectModal({ application, isOpen, onClose }) {
       <form onSubmit={handleSubmit} noValidate>
         <div style={{ marginBottom: 16 }}>
           <label style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-            Reason for rejection <span style={{ color: 'var(--danger)' }}>*</span>
+            Reason for rejection <span style={{ color: 'var(--danger)' }}>*</span> — {comment.length}/191
           </label>
           <textarea
             value={comment}
             onChange={e => setComment(e.target.value)}
             placeholder="Provide a reason..."
             rows={4}
+            maxLength={191}
             style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border-default)',
               borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)', fontSize: '0.875rem',
               padding: '10px 12px', outline: 'none', resize: 'vertical', fontFamily: 'var(--font-sans)' }}

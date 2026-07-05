@@ -21,6 +21,7 @@
 import axios from 'axios'
 import { AUTH_ENDPOINTS } from '@/config/constants'
 import useAuthStore from '@/store/auth.store'
+import useSubscriptionStore from '@/store/subscription.store'
 
 // ── Create instance ──────────────────────────────────────────
 const apiClient = axios.create({
@@ -115,6 +116,25 @@ apiClient.interceptors.response.use(
 
   async (error) => {
     const originalRequest = error.config
+
+    // ── Subscription-expired detection (admin routes only) ─────
+    // The backend returns 403 with either a machine code or a message
+    // mentioning "subscription" + "expired" once a school's plan lapses.
+    // Flip a small global flag so AppShell can swap in the full-page
+    // "renew to restore access" screen, no matter which admin page
+    // triggered the request.
+    if (error.response?.status === 403 && originalRequest?.url?.startsWith('/api/admin/')) {
+      const data = error.response.data || {}
+      const msg  = (data.message || '').toLowerCase()
+      const code = (data.code || '').toUpperCase()
+      const isSubscriptionExpired =
+        code.includes('SUBSCRIPTION_EXPIRED') ||
+        (msg.includes('subscription') && msg.includes('expired'))
+
+      if (isSubscriptionExpired) {
+        useSubscriptionStore.getState().setExpired()
+      }
+    }
 
     // Only handle 401 for non-auth endpoints, and don't retry infinitely
     if (

@@ -67,6 +67,7 @@ function AudienceSection({ audience, heading, subheading, emptyMessage }) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           disabled={addMutation.isPending}
+          maxLength={191}
         />
         <FileUpload
           label="Add timetable (PDF or image)"
@@ -76,7 +77,15 @@ function AudienceSection({ audience, heading, subheading, emptyMessage }) {
         />
       </FlatCard>
 
-      {/* Existing documents */}
+      {/* Existing documents — newest first, in a height-capped scroll area.
+          Each card includes a full inline PDF/image preview, so a long list
+          used to make the whole PAGE grow without limit: the HOD had to
+          scroll all the way down past everything else just to see or
+          delete an older timetable. Capping the height and scrolling only
+          this list keeps the "Add timetable" panel above always in view,
+          and putting the most recently updated document first means a
+          freshly uploaded timetable is visible immediately, with no
+          scrolling needed at all. */}
       {isLoading ? (
         <CardLoader lines={4} />
       ) : docs.length === 0 ? (
@@ -84,25 +93,46 @@ function AudienceSection({ audience, heading, subheading, emptyMessage }) {
           <p style={{ color: 'var(--text-muted)', margin: 0 }}>{emptyMessage}</p>
         </FlatCard>
       ) : (
-        docs.map((doc) => (
-          <TimetableDocumentView
-            key={doc.id}
-            document={doc}
-            actions={
-              <>
-                <FileUpload
-                  style={{ width: 'auto' }}
-                  buttonLabel="Replace file"
-                  onChange={(url) => handleReplace(doc.id, url)}
-                  disabled={updateMutation.isPending}
-                />
-                <Button size="sm" variant="danger" onClick={() => setDeleteTarget(doc)}>
-                  Delete
-                </Button>
-              </>
-            }
-          />
-        ))
+        <div
+          style={{
+            maxHeight: 640,       // roughly one full document card tall
+            overflowY: 'auto',    // scrolls internally once content exceeds maxHeight
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+            paddingRight: 4,      // keeps the scrollbar from overlapping card content
+          }}
+        >
+          {/*
+            [...docs] copies the array (so we never mutate the original data
+            from the server), then .sort() orders that copy newest-first by
+            comparing each document's updatedAt (falling back to createdAt)
+            as a date. Sorting is redone automatically whenever `docs` changes
+            — e.g. right after a new upload — so the newest item always ends
+            up on top.
+          */}
+          {[...docs]
+            .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0))
+            .map((doc) => (
+              <TimetableDocumentView
+                key={doc.id}
+                document={doc}
+                actions={
+                  <>
+                    <FileUpload
+                      style={{ width: 'auto' }}
+                      buttonLabel="Replace file"
+                      onChange={(url) => handleReplace(doc.id, url)}
+                      disabled={updateMutation.isPending}
+                    />
+                    <Button size="sm" variant="danger" onClick={() => setDeleteTarget(doc)}>
+                      Delete
+                    </Button>
+                  </>
+                }
+              />
+            ))}
+        </div>
       )}
 
       <ConfirmDialog

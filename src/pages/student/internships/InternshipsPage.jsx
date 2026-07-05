@@ -189,9 +189,9 @@ function InternshipFormModal({ internship, onClose }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {errors.form && <p style={{ margin: 0, color: "var(--danger)", fontSize: "0.82rem" }}>{errors.form}</p>}
 
-          <Input label="Company Name" value={form.companyName} error={errors.companyName}
+          <Input label="Company Name" value={form.companyName} error={errors.companyName} maxLength={191}
             onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
-          <Input label="Role" value={form.role} error={errors.role}
+          <Input label="Role" value={form.role} error={errors.role} maxLength={191}
             onChange={(e) => setForm({ ...form, role: e.target.value })} />
           <Input label="Stipend (optional)" type="number" value={form.stipend} error={errors.stipend}
             onChange={(e) => setForm({ ...form, stipend: e.target.value })} />

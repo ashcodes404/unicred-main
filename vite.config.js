@@ -24,7 +24,7 @@ export default defineConfig({
       // Any request starting with /api is forwarded to the backend
       // e.g. fetch('/api/auth/login') → http://localhost:5001/api/auth/login
       '/api': {
-        target: 'http://localhost:5001',
+        target: 'http://localhost:5000',
         changeOrigin: true, // Changes the Host header to match the target
         secure: false,      // Allow self-signed certs in dev
       },

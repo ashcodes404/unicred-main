@@ -13,6 +13,17 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as achievementsApi from "../api/achievements.api";
+import useUiStore from "../store/ui.store";
+import { parseApiError } from "../utils/errorHandler";
+
+// Shared onError for every mutation below — without it, a failed
+// delete/verify/reject/reviewer-change just silently does nothing (the
+// button stops spinning with zero feedback), since useMutation calls with
+// no onError swallow the rejection.
+function toastOnError() {
+  const { toastError } = useUiStore.getState();
+  return (err) => toastError(parseApiError(err).message);
+}
 
 // Central place for the query keys used by this feature. Keeping them in
 // one object avoids typos like "achivements" breaking the cache silently.
@@ -64,6 +75,9 @@ export function useCreateAchievement() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["achievements", "my"] });
     },
+    // No hook-level onError here — CreateAchievementModal already passes its
+    // own onError at the call site to show an inline form error, which is
+    // better UX for a form submission than a generic toast on top of it.
   });
 }
 
@@ -79,6 +93,7 @@ export function useUpdateAchievement(id) {
       queryClient.invalidateQueries({ queryKey: KEYS.detail(id) });
       queryClient.invalidateQueries({ queryKey: ["achievements", "my"] });
     },
+    onError: toastOnError(),
   });
 }
 
@@ -93,6 +108,7 @@ export function useDeleteAchievement() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["achievements", "my"] });
     },
+    onError: toastOnError(),
   });
 }
 
@@ -107,6 +123,7 @@ export function useAddReviewers(id) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: KEYS.detail(id) });
     },
+    onError: toastOnError(),
   });
 }
 
@@ -121,6 +138,7 @@ export function useRemoveReviewer(id) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: KEYS.detail(id) });
     },
+    onError: toastOnError(),
   });
 }
 
@@ -162,6 +180,7 @@ export function useVerifyAchievement(id) {
       queryClient.invalidateQueries({ queryKey: KEYS.review(id) });
       queryClient.invalidateQueries({ queryKey: ["achievements", "assigned"] });
     },
+    onError: toastOnError(),
   });
 }
 
@@ -178,6 +197,7 @@ export function useRejectAchievement(id) {
       queryClient.invalidateQueries({ queryKey: KEYS.review(id) });
       queryClient.invalidateQueries({ queryKey: ["achievements", "assigned"] });
     },
+    onError: toastOnError(),
   });
 }
 

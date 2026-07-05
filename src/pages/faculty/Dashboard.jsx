@@ -185,7 +185,6 @@ export default function FacultyDashboard() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <ActionCard icon={Icons.book}      title="My Assignments"    desc="View all subjects assigned to you"             path="/faculty/assignments" color="#6366f1" />
             <ActionCard icon={Icons.upload}    title="Upload Marks"      desc="Submit marks for your assigned subjects"       path="/faculty/marks"       color="#fbbf24" />
-            <ActionCard icon={Icons.clipboard} title="Internal Marks"    desc="Upload quiz, midterm and lab assessments"      path="/faculty/assessments" color="#38bdf8" />
             <ActionCard icon={Icons.refresh}   title="Reappear Marks"    desc="Submit marks for approved reappear students"   path="/faculty/reappear"    color="#a78bfa" />
             <ActionCard icon={Icons.timetable} title="Timetable"        desc="View your weekly teaching schedule"             path="/faculty/timetable"   color="#34d399" />
           </div>

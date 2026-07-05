@@ -6,6 +6,8 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTES, APP_NAME } from '@/config/constants'
+import { useActiveCoupons } from '@/hooks/useRegistration'
+import { formatDate } from '@/utils/formatters'
 
 // ─── Inject minimal CSS once ────────────────────────────────
 const CSS = `
@@ -16,6 +18,7 @@ const CSS = `
   ::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{background:rgba(15,23,42,.14);border-radius:99px}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes noOfferPulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
   @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
   @keyframes gtext{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
   .rv{opacity:0;transition:none}
@@ -231,7 +234,7 @@ function Nav() {
 
         {/* Links */}
         <div className="nav-links" style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
-          {[['#features','Features'],['#workflow','Workflow'],['#roles','Roles']].map(([h, l]) => (
+          {[['#offers','Offers'],['#features','Features'],['#workflow','Workflow'],['#roles','Roles']].map(([h, l]) => (
             <a key={h} href={h} className="nl">{l}</a>
           ))}
         </div>
@@ -333,6 +336,19 @@ function Hero() {
             </Link>
           </div>
 
+          {/* New school? Registration entry point — separate from the existing
+              student "Get started" CTA above, which goes to /auth/register. */}
+          <div style={{ marginTop: 16 }}>
+            <Link
+              to={ROUTES.REGISTER_SCHOOL}
+              style={{ fontSize: '.85rem', fontWeight: 600, color: '#6366f1', textDecoration: 'none' }}
+              onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
+              onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}
+            >
+              Onboarding a new school? Register here →
+            </Link>
+          </div>
+
           {/* Role pills */}
           <div style={{ marginTop: 40, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {[
@@ -388,6 +404,269 @@ function Hero() {
             </div>
           </div>
         </div>
+      </Wrap>
+    </section>
+  )
+}
+
+// ─── OFFERS & COUPONS ────────────────────────────────────────
+// Publicly visible so any visitor can see + copy a coupon before they even
+// register — coupon MANAGEMENT stays a backend/ops concern, not something
+// exposed to school admins in this app (see roleConfig.js).
+
+// discountLabel — "25% off" for a percentage coupon, "₹500 off" for a fixed
+// one. Field names (type/value) match the real Coupon model in
+// unicred-backend/prisma/schema.prisma — confirmed directly against the
+// backend, not guessed.
+function discountLabel(coupon) {
+  return coupon.type === 'fixed'
+    ? `₹${Number(coupon.value).toLocaleString('en-IN')} off`
+    : `${coupon.value}% off`
+}
+
+// One coupon's terms & conditions, shown when its card is tapped.
+function CouponTermsModal({ coupon, onClose }) {
+  // Close on Escape, same convention as the dashboard's Modal component.
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 16px' }}
+    >
+      {/* Backdrop — click to close */}
+      <div onClick={onClose} aria-hidden style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)' }} />
+
+      <div style={{
+        position: 'relative', width: '100%', maxWidth: 420,
+        background: 'rgba(255,255,255,.97)', border: '1px solid rgba(15,23,42,.1)',
+        borderRadius: 20, padding: '28px 26px', boxShadow: '0 24px 64px rgba(15,23,42,.2)',
+      }}>
+        <h3 style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', marginBottom: 4 }}>
+          {coupon.code}
+        </h3>
+        <p style={{ fontSize: '.85rem', color: '#6366f1', fontWeight: 700, marginBottom: 18 }}>
+          {discountLabel(coupon)} your first plan
+        </p>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 22 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.85rem' }}>
+            <span style={{ color: '#64748b' }}>Valid until</span>
+            <span style={{ color: '#0f172a', fontWeight: 600 }}>{coupon.validUntil ? formatDate(coupon.validUntil, 'long') : 'No expiry'}</span>
+          </div>
+          {coupon.type === 'percentage' && coupon.maxDiscount != null && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.85rem' }}>
+              <span style={{ color: '#64748b' }}>Maximum discount</span>
+              <span style={{ color: '#0f172a', fontWeight: 600 }}>₹{Number(coupon.maxDiscount).toLocaleString('en-IN')}</span>
+            </div>
+          )}
+          {coupon.maxUses != null && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.85rem' }}>
+              <span style={{ color: '#64748b' }}>Max uses</span>
+              <span style={{ color: '#0f172a', fontWeight: 600 }}>{coupon.maxUses}</span>
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.85rem' }}>
+            <span style={{ color: '#64748b' }}>Eligibility</span>
+            <span style={{ color: '#0f172a', fontWeight: 600, textAlign: 'right' }}>New school registrations only</span>
+          </div>
+        </div>
+
+        {/* Free-text description from the backend, if it set one */}
+        <p style={{ fontSize: '.78rem', color: '#64748b', lineHeight: 1.6, marginBottom: 22 }}>
+          {coupon.description || 'Enter this code on the payment step during school registration to apply the discount. Cannot be combined with other offers.'}
+        </p>
+
+        <button
+          type="button"
+          onClick={onClose}
+          style={{ width: '100%', padding: '11px', borderRadius: 10, fontSize: '.88rem', fontWeight: 700, background: '#6366f1', color: '#fff', border: 'none', cursor: 'pointer' }}
+        >
+          Got it
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// One coupon card: shows the discount + code, a "Copy code" button, and
+// opens CouponTermsModal when the card itself is tapped.
+function CouponCard({ coupon }) {
+  const [copied, setCopied] = useState(false)
+  const [showTerms, setShowTerms] = useState(false)
+
+  // navigator.clipboard.writeText() = built-in browser API that copies a
+  // string to the OS clipboard, so the visitor can paste the code straight
+  // into the coupon field during checkout.
+  function handleCopy(e) {
+    e.stopPropagation() // don't also open the terms modal underneath
+    navigator.clipboard.writeText(coupon.code)
+    setCopied(true)
+    // setTimeout = built-in JS function that runs code once after a delay
+    // (here, 2000ms) — used to flip the button back to "Copy code" on its own.
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <>
+      <div
+        // "fc" = hover-lift effect (defined in this page's own CSS block).
+        // "animate-fade-in" = a global utility class (src/index.css) that
+        // plays a fade+slide-up animation as soon as the element mounts.
+        // We use THIS instead of the scroll-triggered "rv" class because
+        // "rv" only fades in elements that already existed in the DOM when
+        // the page's IntersectionObserver first ran — cards that appear
+        // later (after the coupons finish loading) would never be
+        // "noticed" by it and would stay invisible forever.
+        className="fc animate-fade-in"
+        onClick={() => setShowTerms(true)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter') setShowTerms(true) }}
+        style={{
+          background: 'rgba(255,255,255,.85)', border: '1px dashed rgba(99,102,241,.4)',
+          borderRadius: 16, padding: '22px 22px', textAlign: 'center', cursor: 'pointer',
+        }}
+      >
+        <span style={{ display: 'inline-block', background: 'rgba(99,102,241,.12)', color: '#4f46e5', fontSize: '.72rem', fontWeight: 700, padding: '3px 12px', borderRadius: 99, marginBottom: 14 }}>
+          {discountLabel(coupon).toUpperCase()}
+        </span>
+        <div style={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '1.15rem', letterSpacing: '2px', color: '#0f172a', marginBottom: 14 }}>
+          {coupon.code}
+        </div>
+        <button
+          type="button"
+          onClick={handleCopy}
+          style={{
+            fontSize: '.8rem', fontWeight: 700, padding: '7px 18px', borderRadius: 8,
+            background: copied ? '#34d399' : '#6366f1', color: '#fff', border: 'none', cursor: 'pointer',
+            transition: 'background .15s',
+          }}
+        >
+          {copied ? 'Copied ✓' : 'Copy code'}
+        </button>
+        <p style={{ fontSize: '.72rem', color: '#94a3b8', marginTop: 12 }}>Tap card for terms & validity</p>
+      </div>
+
+      {showTerms && <CouponTermsModal coupon={coupon} onClose={() => setShowTerms(false)} />}
+    </>
+  )
+}
+
+// Animated illustration shown when there are no active coupons — a
+// dashed "empty coupon" tag that gently floats and pulses, rather than
+// leaving a plain blank box. Pure inline SVG + CSS, no external image.
+function NoOffersIllustration() {
+  return (
+    <div style={{ position: 'relative', width: 88, height: 88 }}>
+      {/* Soft glow behind the icon, breathing in and out */}
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute', inset: 0, margin: 'auto', width: 88, height: 88, borderRadius: '50%',
+          background: 'radial-gradient(circle,rgba(99,102,241,.16) 0%,transparent 70%)',
+          animation: 'noOfferPulse 2.6s ease-in-out infinite',
+        }}
+      />
+      <svg
+        width="88" height="88" viewBox="0 0 88 88" fill="none"
+        style={{ position: 'relative', animation: 'float 4s ease-in-out infinite' }}
+      >
+        {/* Coupon/tag outline, dashed to read as "empty" */}
+        <path
+          d="M14 34a6 6 0 0 1 6-6h34l20 20-20 20H20a6 6 0 0 1-6-6V34Z"
+          stroke="#a5b4fc" strokeWidth="2.5" strokeDasharray="5 5" strokeLinejoin="round" fill="rgba(99,102,241,.05)"
+        />
+        {/* Punch-hole */}
+        <circle cx="60" cy="44" r="3.5" fill="#e0e7ff" />
+        {/* Faint slashed percent, signalling "no discount right now" */}
+        <g opacity=".35" stroke="#818cf8" strokeWidth="2.5" strokeLinecap="round">
+          <circle cx="30" cy="38" r="3" />
+          <circle cx="42" cy="50" r="3" />
+          <line x1="44" y1="34" x2="28" y2="54" />
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+function OffersSection() {
+  // useActiveCoupons() fetches currently-active coupons from the backend —
+  // it's a plain public GET, no login required, so this works for any visitor.
+  const { data: coupons = [], isLoading } = useActiveCoupons()
+
+  // Derived value (not its own useState) — recalculated from `coupons`/
+  // `isLoading` on every render, so it can never go out of sync with them.
+  // True only once loading has finished AND the list came back empty —
+  // this is what decides whether the section shrinks and shows the
+  // "no offers" illustration instead of a coupon grid.
+  const isEmpty = !isLoading && coupons.length === 0
+
+  return (
+    <section
+      id="offers"
+      style={{
+        // Dynamic size: a normal full section when there's something to
+        // show, a much shorter one when there isn't — no leftover blank
+        // space either way, and the empty state never fights for room
+        // with a header sized for a full grid of coupons.
+        padding: isEmpty ? '48px 0' : '96px 0',
+        background: 'rgba(255,255,255,.25)',
+        transition: 'padding .3s ease',
+      }}
+    >
+      <Wrap>
+        <div style={{ textAlign: 'center', marginBottom: isEmpty ? 24 : 48 }}>
+          <div className="rv"><SectionTag>Offers</SectionTag></div>
+          <h2 className="rv d1" style={{ fontFamily: 'Outfit,sans-serif', fontWeight: 800, fontSize: isEmpty ? '1.4rem' : 'clamp(1.8rem,3vw,2.5rem)', color: '#0f172a', letterSpacing: '-.02em', lineHeight: 1.15, marginBottom: isEmpty ? 6 : 14, transition: 'font-size .3s ease' }}>
+            Offers &amp; Coupons
+          </h2>
+          {!isEmpty && (
+            <p className="rv d2" style={{ fontSize: '1rem', color: '#64748b', maxWidth: 480, margin: '0 auto' }}>
+              Save on your school's first subscription — copy a code below and apply it during registration.
+            </p>
+          )}
+        </div>
+
+        {isLoading ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 18 }}>
+            {[1, 2, 3].map((i) => (
+              <div key={i} style={{ height: 150, borderRadius: 16, background: 'rgba(15,23,42,.05)' }} />
+            ))}
+          </div>
+        ) : isEmpty ? (
+          // "animate-fade-in" (global utility, src/index.css) plays its
+          // animation on mount regardless of scroll position — see the
+          // long comment on CouponCard's root div above for why the
+          // scroll-triggered "rv" class doesn't work for content that only
+          // appears after data finishes loading.
+          <div
+            className="animate-fade-in"
+            style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12,
+              textAlign: 'center', maxWidth: 360, margin: '0 auto',
+              background: 'rgba(255,255,255,.7)', border: '1px solid rgba(15,23,42,.07)',
+              borderRadius: 16, padding: '28px 24px',
+            }}
+          >
+            <NoOffersIllustration />
+            <p style={{ fontSize: '.92rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>No offers available right now</p>
+            <p style={{ fontSize: '.8rem', color: '#94a3b8', margin: 0, lineHeight: 1.6 }}>
+              Stay tuned — new offers and discounts drop here first.
+            </p>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 18 }}>
+            {coupons.map((coupon) => (
+              <CouponCard key={coupon.id ?? coupon.code} coupon={coupon} />
+            ))}
+          </div>
+        )}
       </Wrap>
     </section>
   )
@@ -464,7 +743,7 @@ function FeaturesSection() {
 const STEPS = [
   { n: '01', color: '#4f46e5', icon: '🏛', title: 'Admin sets up the school', desc: 'Creates departments, assigns HODs, manages faculty accounts, and verifies timetables once HODs submit them for approval.' },
   { n: '02', color: '#0284c7', icon: '📋', title: 'HOD manages academics', desc: 'Defines course offerings per session, assigns faculty to subjects and batches, reviews result submissions, and publishes final results.' },
-  { n: '03', color: '#059669', icon: '🎓', title: 'Faculty & students work', desc: 'Faculty upload marks and add internal assessments. Students view real-time results, CGPA trends, timetables, and manage their academic profile.' },
+  { n: '03', color: '#059669', icon: '🎓', title: 'Faculty & students work', desc: 'Faculty upload marks and post announcements. Students view real-time results, CGPA trends, timetables, and manage their academic profile.' },
 ]
 
 function WorkflowSection() {
@@ -519,7 +798,6 @@ const ROLES = [
     items: [
 
       'Upload marks — only for your assigned subjects and batches',
-      'Add internal assessments: quiz, midterm, lab, viva',
       'View your complete weekly teaching timetable',
       'Post announcements to your department',
     ],
@@ -543,7 +821,6 @@ const ROLES = [
       'Verify and approve timetables from all departments',
       'Monitor departments and faculty across the school',
       'Manage school-wide settings and configuration',
-      'Review full audit logs for all auth events',
     ],
   },
 ]
@@ -727,7 +1004,7 @@ function Footer() {
           <span style={{ fontSize: '.78rem', color: '#334155', marginLeft: 8 }}>© {new Date().getFullYear()}</span>
         </div>
         <div style={{ display: 'flex', gap: 24 }}>
-          {[['#features','Features'],['#workflow','Workflow'],['#roles','Roles']].map(([h, l]) => (
+          {[['#offers','Offers'],['#features','Features'],['#workflow','Workflow'],['#roles','Roles']].map(([h, l]) => (
             <a key={l} href={h} style={{ fontSize: '.82rem', color: '#475569', textDecoration: 'none', transition: 'color .15s' }}
               onMouseEnter={e => e.currentTarget.style.color = '#475569'}
               onMouseLeave={e => e.currentTarget.style.color = '#475569'}>{l}</a>
@@ -747,6 +1024,7 @@ export default function Landing() {
     <div style={{ background: '#e6eaf2', minHeight: '100vh', overflowX: 'hidden', fontFamily: 'Inter,system-ui,sans-serif' }}>
       <Nav />
       <Hero />
+      <OffersSection />
       <FeaturesSection />
       <WorkflowSection />
       <RolesSection />

@@ -77,11 +77,12 @@ function ReappearModal({ result, isOpen, onClose }) {
         <div style={{ marginBottom: 16 }}>
           <label style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-secondary)',
             display: 'block', marginBottom: 6 }}>
-            Reason <span style={{ color: 'var(--danger)' }}>*</span>
+            Reason <span style={{ color: 'var(--danger)' }}>*</span> — {reason.length}/1000
           </label>
           <textarea value={reason} onChange={e => setReason(e.target.value)}
             placeholder="Explain why you are applying for reappear..."
             rows={4}
+            maxLength={1000}
             style={{ width: '100%', background: 'var(--bg-input)',
               border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)',
               color: 'var(--text-primary)', fontSize: '0.875rem', padding: '10px 12px',

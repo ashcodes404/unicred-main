@@ -42,7 +42,7 @@ function CreateSubjectModal({ isOpen, onClose }) {
   }
 
   const f = (label, key, placeholder) => (
-    <Input label={label} value={form[key]} placeholder={placeholder} error={errors[key]}
+    <Input label={label} value={form[key]} placeholder={placeholder} error={errors[key]} maxLength={191}
       onChange={e => { setForm(p => ({ ...p, [key]: e.target.value })); setErrors(p => ({ ...p, [key]: '' })) }} required />
   )
 
@@ -73,6 +73,7 @@ function CreateSubjectModal({ isOpen, onClose }) {
 // ── Add offering modal ────────────────────────────────────────
 function AddOfferingModal({ isOpen, onClose, sessionId }) {
   const [form, setForm] = useState({ subjectId: '', semesterNumber: '', batchYear: '' })
+  const [error, setError] = useState('')
   const { data: subjects = [] } = useSubjects()
   const { mutate: create, isPending } = useCreateOffering()
 
@@ -81,11 +82,22 @@ function AddOfferingModal({ isOpen, onClose, sessionId }) {
   function handleSubmit(e) {
     e.preventDefault()
     if (!form.subjectId || !form.semesterNumber || !form.batchYear) return
+    const semesterNumber = Number(form.semesterNumber)
+    const batchYear = Number(form.batchYear)
+    if (!Number.isInteger(semesterNumber) || semesterNumber < 1 || semesterNumber > 8) {
+      setError('Semester must be a whole number between 1 and 8.')
+      return
+    }
+    if (!Number.isInteger(batchYear) || batchYear < 2000 || batchYear > 2100) {
+      setError('Batch year must be a valid 4-digit year.')
+      return
+    }
+    setError('')
     create({
       sessionId:      Number(sessionId),
       subjectId:      Number(form.subjectId),
-      semesterNumber: Number(form.semesterNumber),
-      batchYear:      Number(form.batchYear),
+      semesterNumber,
+      batchYear,
     }, { onSuccess: () => { setForm({ subjectId:'',semesterNumber:'',batchYear:'' }); onClose() }})
   }
 
@@ -95,9 +107,10 @@ function AddOfferingModal({ isOpen, onClose, sessionId }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Select label="Subject" value={form.subjectId} onChange={e => setForm(p => ({ ...p, subjectId: e.target.value }))} options={subjectOpts} placeholder="Select subject" required />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-            <Input label="Semester" value={form.semesterNumber} onChange={e => setForm(p => ({ ...p, semesterNumber: e.target.value }))} placeholder="1–8" required />
-            <Input label="Batch year" value={form.batchYear} onChange={e => setForm(p => ({ ...p, batchYear: e.target.value }))} placeholder="e.g. 2022" required />
+            <Input type="number" min={1} max={8} label="Semester" value={form.semesterNumber} onChange={e => setForm(p => ({ ...p, semesterNumber: e.target.value }))} placeholder="1–8" required />
+            <Input type="number" min={2000} max={2100} label="Batch year" value={form.batchYear} onChange={e => setForm(p => ({ ...p, batchYear: e.target.value }))} placeholder="e.g. 2022" required />
           </div>
+          {error && <p style={{ color: 'var(--danger)', fontSize: '0.8rem', margin: 0 }}>{error}</p>}
         </div>
         <Modal.Footer>
           <Button variant="ghost" type="button" onClick={onClose} disabled={isPending}>Cancel</Button>

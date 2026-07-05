@@ -15,16 +15,18 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useState, useEffect } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 
 import { getRoleConfig }      from '@/config/roleConfig'
-import { APP_NAME }           from '@/config/constants'
+import { APP_NAME, ROLES }    from '@/config/constants'
 import useAuthStore           from '@/store/auth.store'
 import { useAuth }            from '@/hooks/useAuth'
 import { getInitials }        from '@/utils/formatters'
 import { Spinner }            from '@/components/ui/Loader'
 import { NotificationBell }   from '@/components/layout/NotificationBell'
 import { useRoleSync }        from '@/hooks/useRoleSync'
+import useSubscriptionStore   from '@/store/subscription.store'
+import { SubscriptionExpiredScreen } from '@/components/subscription/SubscriptionExpiredScreen'
 
 // ── Icon map for nav items ────────────────────────────────────
 // Using simple SVG inline icons keyed by icon name from roleConfig
@@ -49,6 +51,9 @@ function NavIcon({ name }) {
     Calendar:        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
     TrendingUp:      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
     FileText:        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
+    CreditCard:      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
+    Receipt:         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 2h16v20l-3-2-3 2-3-2-3 2-3-2-1 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg>,
+    Tag:             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.17H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .66 1.41l9.59 9.59a2 2 0 0 0 2.82 0l4.52-4.52a2 2 0 0 0 0-2.83z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>,
   }
   return icons[name] || null
 }
@@ -98,6 +103,7 @@ export function AppShell({ children }) {
   const { logout, loading: logoutLoading } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const navigate          = useNavigate()
+  const location           = useLocation()
   const isMobile          = useIsMobile()
 
   // Keep the in-token role in sync with the DB — if an admin changed this
@@ -106,6 +112,16 @@ export function AppShell({ children }) {
 
   // Get nav items for this user's role
   const roleConf = getRoleConfig(user?.role)
+
+  // ── Subscription-expired lockout ────────────────────────────
+  // Set by the Axios response interceptor the moment any admin request
+  // comes back 403 "subscription expired". Blocks every admin page EXCEPT
+  // /admin/subscription itself, since that's where the Renew flow lives —
+  // otherwise the admin would have no way to reach the renew button.
+  const isExpired = useSubscriptionStore((s) => s.isExpired)
+  if (user?.role === ROLES.ADMIN && isExpired && location.pathname !== '/admin/subscription') {
+    return <SubscriptionExpiredScreen />
+  }
 
   // Close the mobile drawer after any navigation.
   const closeOnMobileNav = () => { if (isMobile) setSidebarOpen(false) }

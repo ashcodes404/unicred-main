@@ -109,17 +109,20 @@ function ProfileEditForm({ user, onSave, onCancel, saving }) {
 
         {/* Identity + contact */}
         <FlatCard style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Input label="Name" value={form.name} error={errors.name}
+          <Input label="Name" value={form.name} error={errors.name} maxLength={191}
             onChange={(e) => setField('name', e.target.value)} required />
-          <Input label="Phone (optional)" value={form.phoneNumber}
+          <Input label="Phone (optional)" value={form.phoneNumber} maxLength={20}
             onChange={(e) => setField('phoneNumber', e.target.value)} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <label htmlFor="bio" style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-secondary)' }}>Bio (optional)</label>
+            <label htmlFor="bio" style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-secondary)' }}>
+              Bio (optional) — {(form.bio || '').length}/191
+            </label>
             <textarea
               id="bio"
               value={form.bio}
               onChange={(e) => setField('bio', e.target.value)}
               rows={4}
+              maxLength={191}
               placeholder="A short introduction..."
               style={{
                 width: '100%', resize: 'vertical', fontFamily: 'inherit',

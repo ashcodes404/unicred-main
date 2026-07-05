@@ -117,6 +117,33 @@ export function validateConfirmPassword(password, confirmPassword) {
 }
 
 /**
+ * validatePhone
+ * Field-level validator for Indian mobile numbers (10 digits, optionally
+ * with a +91 prefix). Used by the school-registration wizard's school
+ * and admin detail forms.
+ * @param {string} value
+ * @returns {string} error message, or "" if valid
+ */
+export function validatePhone(value) {
+  if (!nonEmpty(value)) return "Phone number is required.";
+  const digitsOnly = value.replace(/[\s-]/g, "").replace(/^\+?91/, "");
+  if (!/^[6-9]\d{9}$/.test(digitsOnly)) return "Enter a valid 10-digit mobile number.";
+  return "";
+}
+
+/**
+ * validatePincode
+ * Field-level validator for Indian PIN codes (6 digits).
+ * @param {string} value
+ * @returns {string} error message, or "" if valid
+ */
+export function validatePincode(value) {
+  if (!nonEmpty(value)) return "PIN code is required.";
+  if (!/^[1-9][0-9]{5}$/.test(value.trim())) return "Enter a valid 6-digit PIN code.";
+  return "";
+}
+
+/**
  * isOtp
  * Backend rule: OTP codes are always exactly 6 digits.
  * @param {string} value

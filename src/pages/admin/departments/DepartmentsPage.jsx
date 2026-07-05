@@ -257,6 +257,7 @@ function CreateDepartmentModal({ isOpen, onClose }) {
           error={error}
           required
           autoFocus
+          maxLength={191}
         />
         <Modal.Footer>
           <Button variant="ghost" type="button" onClick={handleClose} disabled={isPending}>Cancel</Button>

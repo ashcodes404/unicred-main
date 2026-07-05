@@ -48,6 +48,7 @@ function CreateSessionModal({ isOpen, onClose }) {
   const f = (label, key, type='text', placeholder='') => (
     <Input label={label} type={type} value={form[key]} placeholder={placeholder}
       error={errors[key]}
+      {...(type === 'text' ? { maxLength: 191 } : {})}
       onChange={ev => { setForm(p => ({ ...p, [key]: ev.target.value })); setErrors(p => ({ ...p, [key]: '' })) }}
       required />
   )

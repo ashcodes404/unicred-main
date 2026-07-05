@@ -8,21 +8,26 @@ import { useQuery } from '@tanstack/react-query'
 import * as api from '@/api/users.api'
 
 const KEYS = {
-  users: (role) => ['users', role || 'all'],
+  users: (role, page) => ['users', role || 'all', page],
   user:  (id) => ['user', id],
 }
 
 /**
- * useUsers — list users, optionally filtered by role ('student'|'faculty'|'hod'|'admin').
- * Returns: react-query result — { data: Array<user>, isLoading, error }
+ * useUsers — paginated list of users, optionally filtered by role
+ * ('student'|'faculty'|'hod'|'admin').
+ * Returns: react-query result — { data: { rows, pagination }, isLoading, error }
  */
-export function useUsers(role) {
+export function useUsers(role, page = 1, limit = 20) {
   return useQuery({
-    queryKey: KEYS.users(role),
+    queryKey: KEYS.users(role, page),
     queryFn: async () => {
-      const res = await api.fetchUsers(role)
-      return Array.isArray(res?.data) ? res.data : []
+      const res = await api.fetchUsers(role, { page, limit })
+      const payload = res?.data
+      const rows = Array.isArray(payload) ? payload : (payload?.users ?? payload?.rows)
+      const pagination = payload?.pagination ?? { page, totalPages: 1 }
+      return { rows: Array.isArray(rows) ? rows : [], pagination }
     },
+    placeholderData: (prev) => prev,
   })
 }
 

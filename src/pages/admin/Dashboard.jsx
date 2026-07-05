@@ -295,9 +295,6 @@ export default function AdminDashboard() {
             <ActionCard icon={Icons.grading} title="Grading System"
               desc="Configure grade scale used for result computation"
               path="/admin/grading" color="#a78bfa" />
-            <ActionCard icon={Icons.shield} title="Audit Logs"
-              desc="View all authentication and system events"
-              path="/admin/audit" color="#fbbf24" />
           </div>
         </div>
 

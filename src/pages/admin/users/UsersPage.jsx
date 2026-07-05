@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { FlatCard } from '@/components/ui/GlassCard'
 import { FilterTabs } from '@/components/ui/FilterTabs'
 import { CardLoader } from '@/components/ui/Loader'
+import { Pager } from '@/components/ui/Pager'
 import Badge from '@/components/ui/Badge'
 import { Avatar } from '@/components/profile/ProfileView'
 import { useUsers } from '@/hooks/useUsers'
@@ -27,14 +28,17 @@ const td = { padding: '12px', fontSize: '0.85rem', color: 'var(--text-secondary)
 
 export default function UsersPage() {
   const [role, setRole] = useState('')
-  const { data: users = [], isLoading, error } = useUsers(role)
+  const [page, setPage] = useState(1)
+  const { data, isLoading, error } = useUsers(role, page)
+  const users = data?.rows ?? []
+  const totalPages = data?.pagination?.totalPages ?? 1
   const navigate = useNavigate()
 
   return (
     <div>
       <PageHeader title="Users" subtitle="Browse students, faculty, and HODs in your school" />
 
-      <FilterTabs tabs={ROLE_TABS} value={role} onChange={setRole} />
+      <FilterTabs tabs={ROLE_TABS} value={role} onChange={(v) => { setRole(v); setPage(1) }} />
 
       {isLoading ? (
         <CardLoader lines={5} />
@@ -76,6 +80,10 @@ export default function UsersPage() {
             </tbody>
           </table>
         </FlatCard>
+      )}
+
+      {!isLoading && !error && users.length > 0 && (
+        <Pager page={page} totalPages={totalPages} onPrev={() => setPage((p) => p - 1)} onNext={() => setPage((p) => p + 1)} />
       )}
     </div>
   )

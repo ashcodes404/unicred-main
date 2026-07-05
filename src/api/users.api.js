@@ -34,13 +34,15 @@ export async function updateMyProfile(payload) {
 }
 
 /**
- * fetchUsers — admin: list users in the school, optionally filtered by role.
- * GET /api/users?role=student|faculty|hod|admin
+ * fetchUsers — admin: paginated list of users in the school, optionally
+ * filtered by role.
+ * GET /api/users?role=student|faculty|hod|admin&page=&limit=
  * @param {string} [role]
- * Returns: Promise<{ data: Array<user> }>
+ * @param {{page?:number, limit?:number}} [pageParams]
+ * Returns: Promise<{ data: { users: Array<user>, pagination } }>
  */
-export async function fetchUsers(role) {
-  const res = await apiClient.get('/api/users', { params: role ? { role } : {} })
+export async function fetchUsers(role, { page, limit } = {}) {
+  const res = await apiClient.get('/api/users', { params: { ...(role ? { role } : {}), page, limit } })
   return res.data
 }
 

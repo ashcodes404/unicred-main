@@ -92,7 +92,7 @@ function CreateSystemModal({ isOpen, onClose }) {
     <Modal isOpen={isOpen} onClose={onClose} title="New Grading System" maxWidth={680}>
       <form onSubmit={handleSubmit} noValidate>
         <Input label="System name" value={name} onChange={e => setName(e.target.value)}
-          placeholder="e.g. NITKKR 10-Point Scale" required style={{ marginBottom: 20 }} />
+          placeholder="e.g. NITKKR 10-Point Scale" required style={{ marginBottom: 20 }} maxLength={191} />
 
         {/* Rule table */}
         <div style={{ marginBottom: 8 }}>
@@ -112,6 +112,7 @@ function CreateSystemModal({ isOpen, onClose }) {
                   <input key={field} value={rule[field]}
                     onChange={e => updateRule(idx, field, e.target.value)}
                     placeholder={field === 'grade' ? 'A+' : '0'}
+                    maxLength={field === 'grade' ? 10 : undefined}
                     style={{ background: 'var(--bg-input)', border: '1px solid var(--border-default)',
                       borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)',
                       fontSize: '0.85rem', padding: '6px 10px', outline: 'none', width: '100%' }}

@@ -75,6 +75,18 @@ const AdminDashboard  = lazy(() => import('@/pages/admin/Dashboard'))
 const DepartmentsPage = lazy(() => import('@/pages/admin/departments/DepartmentsPage'))
 const FacultiesPage   = lazy(() => import('@/pages/admin/faculties/FacultiesPage'))
 
+// Lazy — admin: subscription management
+const SubscriptionPage = lazy(() => import('@/pages/admin/subscription/SubscriptionPage'))
+const InvoicesPage     = lazy(() => import('@/pages/admin/invoices/InvoicesPage'))
+
+// Lazy — public school registration wizard
+const RegisterSchool   = lazy(() => import('@/pages/registration/RegisterSchool'))
+
+// Announcements — one shared page for admin/hod/faculty/student (same
+// "one component, several role routes" pattern as SyllabusViewPage).
+const AnnouncementsPage = lazy(() => import('@/pages/announcements/AnnouncementsPage'))
+const AnnouncementDetailPage = lazy(() => import('@/pages/announcements/AnnouncementDetailPage'))
+
 // Lazy — other roles
 const StudentDashboard = lazy(() => import('@/pages/student/Dashboard'))
 const FacultyDashboard = lazy(() => import('@/pages/faculty/Dashboard'))
@@ -116,7 +128,6 @@ const TimetablePage      = lazy(() => import('@/pages/hod/timetable/TimetablePag
 const MarkUploadPage     = lazy(() => import('@/pages/faculty/results/MarkUploadPage'))
 const ReappearMarksPage  = lazy(() => import('@/pages/faculty/reappear/ReappearMarksPage'))
 const AssignmentsPage    = lazy(() => import('@/pages/faculty/assignments/AssignmentsPage'))
-const AssessmentsPage    = lazy(() => import('@/pages/faculty/assessments/AssessmentsPage'))
 const FacultyTimetablePage = lazy(() => import('@/pages/faculty/timetable/FacultyTimetablePage'))
 
 // Lazy — Student sub-pages
@@ -166,6 +177,7 @@ const router = createBrowserRouter([
   { path: '/auth/verify-email',     element: <VerifyEmail /> },
   { path: '/auth/forgot-password',  element: <ForgotPassword /> },
   { path: '/auth/reset-password',   element: <ResetPassword /> },
+  { path: ROUTES.REGISTER_SCHOOL,   element: <Suspense fallback={<Fallback />}><RegisterSchool /></Suspense> },
 
   // Shared — any authenticated role can view/edit their own profile
   { path: '/profile',               element: guardedPage(<ProfilePage />, [ROLES.STUDENT, ROLES.FACULTY, ROLES.HOD, ROLES.ADMIN]) },
@@ -174,6 +186,10 @@ const router = createBrowserRouter([
   { path: '/admin',                 element: guardedPage(<AdminDashboard />,  [ROLES.ADMIN]) },
   { path: '/admin/departments',     element: guardedPage(<DepartmentsPage />, [ROLES.ADMIN]) },
   { path: '/admin/faculties',       element: guardedPage(<FacultiesPage />,   [ROLES.ADMIN]) },
+  { path: '/admin/subscription',    element: guardedPage(<SubscriptionPage />, [ROLES.ADMIN]) },
+  { path: '/admin/invoices',        element: guardedPage(<InvoicesPage />,     [ROLES.ADMIN]) },
+  { path: '/admin/announcements',   element: guardedPage(<AnnouncementsPage />, [ROLES.ADMIN]) },
+  { path: '/admin/announcements/:id', element: guardedPage(<AnnouncementDetailPage />, [ROLES.ADMIN]) },
 
   // Student
   { path: '/student',               element: guardedPage(<StudentDashboard />, [ROLES.STUDENT]) },
@@ -205,6 +221,8 @@ const router = createBrowserRouter([
   // HOD sub-routes — Phase 3 (read-only dashboards)
   { path: '/hod/achievements',     element: guardedPage(<AchievementsDashboard />, [ROLES.HOD]) },
   { path: '/hod/internships',      element: guardedPage(<InternshipsDashboard />,  [ROLES.HOD]) },
+  { path: '/hod/announcements',    element: guardedPage(<AnnouncementsPage />,     [ROLES.HOD]) },
+  { path: '/hod/announcements/:id', element: guardedPage(<AnnouncementDetailPage />, [ROLES.HOD]) },
 
   // Invited member completes their own profile (faculty or hod)
   { path: '/faculty/profile',      element: guardedPage(<FacultyProfilePage />, [ROLES.FACULTY, ROLES.HOD]) },
@@ -212,10 +230,11 @@ const router = createBrowserRouter([
   // Faculty sub-routes
   { path: '/faculty/assignments',  element: guardedPage(<AssignmentsPage />,    [ROLES.FACULTY, ROLES.HOD]) },
   { path: '/faculty/marks',        element: guardedPage(<MarkUploadPage />,     [ROLES.FACULTY, ROLES.HOD]) },
-  { path: '/faculty/assessments',  element: guardedPage(<AssessmentsPage />,    [ROLES.FACULTY, ROLES.HOD]) },
   { path: '/faculty/reappear',     element: guardedPage(<ReappearMarksPage />,  [ROLES.FACULTY, ROLES.HOD]) },
   { path: '/faculty/timetable',    element: guardedPage(<FacultyTimetablePage />, [ROLES.FACULTY, ROLES.HOD]) },
   { path: '/faculty/syllabus',     element: guardedPage(<SyllabusViewPage />,     [ROLES.FACULTY]) },
+  { path: '/faculty/announcements', element: guardedPage(<AnnouncementsPage />,   [ROLES.FACULTY]) },
+  { path: '/faculty/announcements/:id', element: guardedPage(<AnnouncementDetailPage />, [ROLES.FACULTY]) },
 
   // Faculty sub-routes — Phase 3 (achievement review queue)
   // HOD is included because an HOD also has a Faculty record and can review too.
@@ -232,6 +251,8 @@ const router = createBrowserRouter([
   { path: '/student/subjects/:subjectId',  element: guardedPage(<SubjectDetailPage />,     [ROLES.STUDENT]) },
   { path: '/student/timetable',            element: guardedPage(<StudentTimetablePage />,  [ROLES.STUDENT]) },
   { path: '/student/syllabus',             element: guardedPage(<SyllabusViewPage />,       [ROLES.STUDENT]) },
+  { path: '/student/announcements',        element: guardedPage(<AnnouncementsPage />,      [ROLES.STUDENT]) },
+  { path: '/student/announcements/:id',    element: guardedPage(<AnnouncementDetailPage />, [ROLES.STUDENT]) },
 
   // Student sub-routes — Phase 3 (achievements + internships)
   { path: '/student/achievements',     element: guardedPage(<AchievementsPage />,  [ROLES.STUDENT]) },

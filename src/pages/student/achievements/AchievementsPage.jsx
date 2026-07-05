@@ -174,11 +174,11 @@ function CreateAchievementModal({ onClose }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {errors.form && <p style={{ margin: 0, color: "var(--danger)", fontSize: "0.82rem" }}>{errors.form}</p>}
 
-          <Input label="Title" value={form.title} error={errors.title}
+          <Input label="Title" value={form.title} error={errors.title} maxLength={191}
             onChange={(e) => setField("title", e.target.value)} />
-          <Input label="Category" value={form.category} error={errors.category}
+          <Input label="Category" value={form.category} error={errors.category} maxLength={191}
             onChange={(e) => setField("category", e.target.value)} />
-          <Input label="Description (optional)" value={form.description}
+          <Input label="Description (optional)" value={form.description} maxLength={191}
             onChange={(e) => setField("description", e.target.value)} />
           <FileUpload label="Certificate (optional)" value={form.certificateUrl} error={errors.certificateUrl}
             onChange={(url) => setField("certificateUrl", url)} />

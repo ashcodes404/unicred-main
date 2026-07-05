@@ -108,6 +108,7 @@ export function FacultyInviteForm({ roleOptions = [], domain = null }) {
           placeholder="e.g. Anita Verma"
           error={errors.name}
           required
+          maxLength={191}
         />
 
         {/* Email */}

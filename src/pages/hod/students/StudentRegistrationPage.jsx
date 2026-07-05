@@ -130,7 +130,8 @@ function RegisterTab() {
     if (!sessionId)                              errs.sessionId = 'Required'
     if (!semesterNumber || Number(semesterNumber) < 1 || Number(semesterNumber) > 8)
                                                  errs.semesterNumber = '1–8 required'
-    if (!batchYear || isNaN(Number(batchYear)))  errs.batchYear = 'Required e.g. 2022'
+    if (!batchYear || !Number.isInteger(Number(batchYear)) || Number(batchYear) < 2000 || Number(batchYear) > 2100)
+                                                 errs.batchYear = 'Enter a valid 4-digit year (2000–2100)'
     if (selectedIds.size === 0)                  errs.students = 'Select at least one student'
     setErrors(errs)
     return Object.keys(errs).length === 0
@@ -195,6 +196,7 @@ function RegisterTab() {
             required
           />
           <Input
+            type="number" min={2000} max={2100}
             label="Batch Year"
             value={batchYear}
             onChange={e => { setBatchYear(e.target.value); setSelectedIds(new Set()); setErrors(p => ({ ...p, batchYear: '' })) }}

@@ -92,11 +92,11 @@ export default function AchievementDetail() {
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         {editing ? (
           <FlatCard style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <Input label="Title" value={form.title} error={errors.title}
+            <Input label="Title" value={form.title} error={errors.title} maxLength={191}
               onChange={(e) => setForm({ ...form, title: e.target.value })} />
-            <Input label="Category" value={form.category} error={errors.category}
+            <Input label="Category" value={form.category} error={errors.category} maxLength={191}
               onChange={(e) => setForm({ ...form, category: e.target.value })} />
-            <Input label="Description" value={form.description}
+            <Input label="Description" value={form.description} maxLength={191}
               onChange={(e) => setForm({ ...form, description: e.target.value })} />
             <FileUpload label="Certificate" value={form.certificateUrl} error={errors.certificateUrl}
               onChange={(url) => setForm({ ...form, certificateUrl: url })} />

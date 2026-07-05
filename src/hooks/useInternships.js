@@ -11,6 +11,8 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as internshipsApi from "../api/internships.api";
+import useUiStore from "../store/ui.store";
+import { parseApiError } from "../utils/errorHandler";
 
 // Central place for the query keys this feature uses. A "query key" is
 // just an array React Query uses to identify and cache a piece of data —
@@ -87,11 +89,16 @@ export function useUpdateInternship(id) {
  */
 export function useDeleteInternship() {
   const queryClient = useQueryClient();
+  const { toastError } = useUiStore.getState();
   return useMutation({
     mutationFn: internshipsApi.deleteInternship,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["internships", "my"] });
     },
+    // Without this, InternshipsPage.jsx's handleDelete() calls
+    // deleteMutation.mutate(id) with no call-site onError either — a failed
+    // delete used to silently do nothing.
+    onError: (err) => toastError(parseApiError(err).message),
   });
 }
 

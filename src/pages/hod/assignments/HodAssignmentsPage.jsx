@@ -31,6 +31,16 @@ import { useSubjects }  from '@/hooks/useSubjects'
 import { useFaculties, useMyFaculty } from '@/hooks/useFaculties'
 import { sessionLabel } from '@/utils/formatters'
 
+// Shared by both Create and Edit modals' handleSubmit — without this a HOD
+// could submit semesterNumber: -1 or batchYear: 0 (only presence was ever
+// checked, never a range).
+function isValidSemesterBatch(semesterNumber, batchYear) {
+  const sem = Number(semesterNumber)
+  const year = Number(batchYear)
+  return Number.isInteger(sem) && sem >= 1 && sem <= 8 &&
+    Number.isInteger(year) && year >= 2000 && year <= 2100
+}
+
 // ── Shared form fields used by both Create and Edit modals ────
 // facultyLoading: true while the HOD's own department (or its faculty list)
 // is still resolving — the Faculty select stays disabled instead of ever
@@ -84,6 +94,7 @@ function AssignmentForm({ form, setForm, sessions, subjects, faculties, facultyL
       {/* Semester and Batch on one row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         <Input
+          type="number" min={1} max={8}
           label="Semester"
           value={form.semesterNumber}
           onChange={e => set('semesterNumber', e.target.value)}
@@ -91,6 +102,7 @@ function AssignmentForm({ form, setForm, sessions, subjects, faculties, facultyL
           required
         />
         <Input
+          type="number" min={2000} max={2100}
           label="Batch year"
           value={form.batchYear}
           onChange={e => set('batchYear', e.target.value)}
@@ -124,6 +136,7 @@ function CreateAssignmentModal({ isOpen, onClose }) {
     e.preventDefault()
     const { sessionId, facultyId, subjectId, semesterNumber, batchYear } = form
     if (!sessionId || !facultyId || !subjectId || !semesterNumber || !batchYear) return
+    if (!isValidSemesterBatch(semesterNumber, batchYear)) return
 
     create(
       {
@@ -182,6 +195,7 @@ function EditAssignmentModal({ assignment, isOpen, onClose }) {
     e.preventDefault()
     const { sessionId, facultyId, subjectId, semesterNumber, batchYear } = form
     if (!sessionId || !facultyId || !subjectId || !semesterNumber || !batchYear) return
+    if (!isValidSemesterBatch(semesterNumber, batchYear)) return
 
     // PATCH sends only fields that changed — here we send all for simplicity
     patch(

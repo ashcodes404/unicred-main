@@ -45,6 +45,7 @@ export const ROUTES = {
   LANDING:          '/',
   LOGIN:            '/auth/login',
   REGISTER:         '/auth/register',
+  REGISTER_SCHOOL:  '/register-school',
   VERIFY_EMAIL:     '/auth/verify-email',
   FORGOT_PASSWORD:  '/auth/forgot-password',
   RESET_PASSWORD:   '/auth/reset-password',
