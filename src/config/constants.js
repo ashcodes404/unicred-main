@@ -5,10 +5,25 @@
 // ─────────────────────────────────────────────────────────────
 
 // ── API ──────────────────────────────────────────────────────
-// Base URL for all backend requests.
-// In development, Vite proxy rewrites /api → backend (see vite.config.js).
-// In production, Vite reads VITE_API_BASE_URL from .env.
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+// Base URL for every backend request the app makes.
+//
+// `import.meta.env` is Vite's built-in way of reading environment
+// variables into browser-side code at build time. Vite only exposes
+// variables whose name starts with "VITE_" this way (anything else in
+// .env stays server-side-only, so secrets never accidentally end up in
+// the shipped JS bundle).
+//
+// `|| 'http://localhost:5000'` is a fallback: if VITE_API_URL is missing
+// (e.g. someone clones the repo and hasn't created a .env file yet), the
+// app still works out of the box against a locally-running backend,
+// instead of silently breaking with no base URL at all.
+//
+// THIS IS THE ONLY PLACE THIS ENV VARIABLE IS READ — every file that
+// needs the backend's URL (currently just src/api/client.js) imports
+// API_BASE_URL from here, instead of reading import.meta.env directly
+// itself. That way, if the variable name or fallback ever needs to
+// change, there's exactly one line to edit.
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 // ── Token storage keys ────────────────────────────────────────
 // Access token is stored in memory (Zustand store) for security.

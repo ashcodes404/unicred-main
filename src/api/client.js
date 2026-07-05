@@ -19,13 +19,16 @@
 // ─────────────────────────────────────────────────────────────
 
 import axios from 'axios'
-import { AUTH_ENDPOINTS } from '@/config/constants'
+import { AUTH_ENDPOINTS, API_BASE_URL } from '@/config/constants'
 import useAuthStore from '@/store/auth.store'
 import useSubscriptionStore from '@/store/subscription.store'
 
 // ── Create instance ──────────────────────────────────────────
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '',
+  // API_BASE_URL comes from src/config/constants.js — the ONE place in
+  // this app that reads the VITE_API_URL environment variable. Every
+  // request made through this axios instance is prefixed with it.
+  baseURL: API_BASE_URL,
   timeout: 15000, // 15s — fail fast rather than hang
   headers: { 'Content-Type': 'application/json' },
 
